@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Documents - Medical Regulatory KB{% endblock %}
+
+{% block content %}
+
+    Regulatory Documents
+    
+    
+        
+            All Countries
+            United States
+            China
+            Japan
+            Brazil
+        
+        
+        
+            All Types
+            Regulation
+            Guideline
+            Standard
+            Notice
+        
+        
+        
+            All Languages
+            English
+            Chinese
+            Japanese
+            Portuguese
+        
+        
+        Apply Filters
+    
+    
+    
+        
+    
+
+
+
+
+    
+        &times;
+        
+        
+    
+
+{% endblock %}
+
+{% block scripts %}
+
+let allDocuments = [];
+
+async function loadDocuments() {
+    try {
+        const response = await fetch('/api/documents');
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            allDocuments = result.documents;
+            displayDocuments(allDocuments);
+        }
+    } catch (error) {
+        console.error('Error loading documents:', error);
+    }
+}
+
+function displayDocuments(documents) {
+    const listDiv = document.getElementById('documentsList');
+    
+    if (documents.length === 0) {
+        listDiv.innerHTML = 'No documents found.';
+        return;
+    }
+    
+    let html = '' +
+               'Document Name' +
+               'Country' +
+               'Type' +
+               'Regulation ID' +
+               'Authority' +
+               'Language' +
+               'Upload Date' +
+               'Actions' +
+               '';
+    
+    documents.forEach(doc => {
+        const uploadDate = new Date(doc.upload_time).toLocaleDateString();
+        html += `
+            ${doc.original_name}
+            ${doc.country}
+            ${doc.document_type}
+            ${doc.regulation_id}
+            ${doc.issuing_authority}
+            ${doc.language}
+            ${uploadDate}
+            
+                ${doc.file_format === 'pdf' ? 
+                  `View PDF` :
+                  'Preview N/A'}
+            
+        `;
+    });
+    
+    html += '';
+    listDiv.innerHTML = html;
+}
+
+function filterDocuments() {
+    const country = document.getElementById('countryFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const language = document.getElementById('languageFilter').value;
+    
+    let filtered = allDocuments;
+    
+    if (country) {
+        filtered = filtered.filter(doc => doc.country === country);
+    }
+    
+    if (type) {
+        filtered = filtered.filter(doc => doc.document_type === type);
+    }
+    
+    if (language) {
+        filtered = filtered.filter(doc => doc.language === language);
+    }
+    
+    displayDocuments(filtered);
+}
+
+function viewPdf(filename, title) {
+    const modal = document.getElementById('pdfModal');
+    const viewer = document.getElementById('pdfViewer');
+    const titleEl = document.getElementById('pdfTitle');
+    
+    titleEl.textContent = title;
+    viewer.src = `/static/pdfs/${filename}`;
+    modal.style.display = 'block';
+}
+
+function closePdfViewer() {
+    const modal = document.getElementById('pdfModal');
+    modal.style.display = 'none';
+    document.getElementById('pdfViewer').src = '';
+}
+
+// Load documents on page load
+loadDocuments();
+
+{% endblock %}
+```
+
+Create: `~/medical_regulatory_kb/templates/qa.html`
+
+```html
+{% extends "base.html" %}
+
+{% block title %}Q&A - Medical Regulatory KB{% endblock %}
+
+{% block content %}
+
+    Regulatory Q&A Assistant
+    
+    
+        
+            
+                Welcome to the Regulatory Q&A Assistant
+                I'm a professional medical device regulatory engineer. Ask me any questions about medical device regulations.
+            
+        
+        
+        
+            
+            Ask Question
+            New Session
+        
+    
+    
+    
+
+{% endblock %}
+
+{% block scripts %}
+
+let currentSessionId = null;
+
+function generateSessionId() {
+    return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+}
+
+async function askQuestion() {
+    const questionInput = document.getElementById('questionInput');
+    const question = questionInput.value.trim();
+    
+    if (!question) {
+        alert('Please enter a question');
+        return;
+    }
+    
+    // Display user question
+    addMessageToChat('user', question);
+    questionInput.value = '';
+    
+    // Show loading indicator
+    addMessageToChat('assistant', 'Analyzing regulations...', true);
+    
+    try {
+        let endpoint = '/api/qa/ask';
+        let payload = { question: question };
+        
+        if (currentSessionId) {
+            endpoint = '/api/qa/continue';
+            payload.session_id = currentSessionId;
+        }
+        
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+        
+        const result = await response.json();
+        
+        // Remove loading indicator
+        removeLoadingIndicator();
+        
+        if (result.status === 'success') {
+            currentSessionId = result.result.session_id;
+            displayAnswer(result.result.answer);
+        } else {
+            addMessageToChat('assistant', 'Error: ' + result.message);
+        }
+    } catch (error) {
+        removeLoadingIndicator();
+        addMessageToChat('assistant', 'Error communicating with the server');
+    }
+}
+
+function addMessageToChat(role, message, isLoading = false) {
+    const chatHistory = document.getElementById('chatHistory');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${role}-message ${isLoading ? 'loading' : ''}`;
+    messageDiv.innerHTML = `${message}`;
+    
+    if (isLoading) {
+        messageDiv.id = 'loadingMessage';
+    }
+    
+    chatHistory.appendChild(messageDiv);
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+}
+
+function removeLoadingIndicator() {
+    const loading = document.getElementById('loadingMessage');
+    if (loading) {
+        loading.remove();
+    }
+}
+
+function displayAnswer(answer) {
+    const chatHistory = document.getElementById('chatHistory');
+    const answerDiv = document.createElement('div');
+    answerDiv.className = 'message assistant-message regulatory-answer';
+    
+    let html = '';
+    
+    // Regulatory Basis
+    if (answer.regulatory_basis) {
+        html += `
+            Regulatory Basis:
+            ${answer.regulatory_basis}
+        `;
+    }
+    
+    // Original Text Link
+    if (answer.original_text_link) {
+        if (answer.original_text_link.includes('/static/pdfs/')) {
+            html += `
+                Regulatory Text:
+                ������ View Original PDF Document
+            `;
+        } else {
+            html += `
+                Regulatory Text:
+                ${answer.original_text_link}
+            `;
+        }
+    }
+    
+    // Text Excerpt
+    if (answer.original_text_excerpt) {
+        html += `
+            Relevant Text Excerpt:
+            ${answer.original_text_excerpt}
+        `;
+    }
+    
+    // Detailed Analysis
+    if (answer.detailed_analysis) {
+        html += `
+            Detailed Analysis:
+            ${answer.detailed_analysis.replace(/\n/g, '')}
+        `;
+    }
+    
+    // Source Document
+    if (answer.source_document) {
+        html += `
+            Source Document:
+            ${answer.source_document}
+        `;
+    }
+    
+    html += '';
+    answerDiv.innerHTML = html;
+    
+    chatHistory.appendChild(answerDiv);
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+}
+
+function newSession() {
+    currentSessionId = null;
+    document.getElementById('chatHistory').innerHTML = `
+        
+            New Session Started
+            Ask your regulatory questions.
+        
+    `;
+}
+
+// Allow Enter to send (Shift+Enter for new line)
+document.getElementById('questionInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        askQuestion();
+    }
+});
+
+{% endblock %}

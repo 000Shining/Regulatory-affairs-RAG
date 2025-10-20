@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Document - Medical Regulatory KB{% endblock %}
+
+{% block content %}
+
+    Upload Regulatory Document
+    
+    
+        
+            Select Document (PDF, DOC, DOCX):
+            
+            Maximum file size: 50MB
+        
+        
+        
+            
+                Country: *
+                
+                    Select Country
+                    United States (USA)
+                    China
+                    Japan
+                    Brazil
+                    European Union
+                    Other
+                
+            
+            
+            
+                Document Type: *
+                
+                    Select Type
+                    Regulation
+                    Guideline
+                    Standard
+                    Notice
+                    Directive
+                
+            
+        
+        
+        
+            Regulation ID/Number: *
+            
+        
+        
+        
+            Issuing Authority: *
+            
+        
+        
+        
+            
+                Effective Date: *
+                
+            
+            
+            
+                Version (Optional):
+                
+            
+        
+        
+        
+            Upload Document
+            Clear Form
+        
+    
+    
+    
+    
+        
+    
+
+{% endblock %}
+
+{% block scripts %}
+
+document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const statusDiv = document.getElementById('uploadStatus');
+    const progressDiv = document.getElementById('uploadProgress');
+    
+    // Show progress
+    progressDiv.style.display = 'block';
+    statusDiv.style.display = 'none';
+    
+    try {
+        const response = await fetch('/api/documents/upload', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        progressDiv.style.display = 'none';
+        statusDiv.style.display = 'block';
+        
+        if (result.status === 'success') {
+            statusDiv.className = 'status-message success';
+            statusDiv.textContent = `Document uploaded successfully! Document ID: ${result.doc_id}`;
+            this.reset();
+            
+            // Redirect to documents page after 2 seconds
+            setTimeout(() => {
+                window.location.href = '/documents';
+            }, 2000);
+        } else {
+            statusDiv.className = 'status-message error';
+            statusDiv.textContent = `Error: ${result.message}`;
+        }
+    } catch (error) {
+        progressDiv.style.display = 'none';
+        statusDiv.style.display = 'block';
+        statusDiv.className = 'status-message error';
+        statusDiv.textContent = `Upload failed: ${error.message}`;
+    }
+});
+
+{% endblock %}
