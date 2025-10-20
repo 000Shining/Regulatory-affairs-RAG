@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+    
+        Medical Device Regulatory Knowledge Base
+        Professional regulatory information at your fingertips
+        
+        
+            
+            Search
+        
+    
+    
+    
+        
+            Upload Documents
+            Add new regulatory documents to the knowledge base
+            Upload
+        
+        
+        
+            Browse Documents
+            View and manage all uploaded documents
+            Browse
+        
+        
+        
+            Ask Questions
+            Get AI-powered regulatory answers
+            Ask
+        
+    
+
+{% endblock %}
+
+{% block scripts %}
+
+function performSearch() {
+    const query = document.getElementById('searchInput').value;
+    if (query) {
+        window.location.href = `/documents?search=${encodeURIComponent(query)}`;
+    }
+}
+
+// Allow Enter key to search
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        performSearch();
+    }
+});
+
+{% endblock %}
