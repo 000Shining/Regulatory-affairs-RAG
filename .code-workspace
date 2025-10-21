@@ -1,0 +1,16 @@
+{
+    "settings": {
+        "python.languageServer.maxMemory": 6144,
+        "python.analysis.typeCheckingMode": "basic",
+        "python.analysis.autoImportCompletions": false,
+        "python.analysis.exclude": [
+            "**/myvenv/**",
+            "**/__pycache__/**"
+        ]
+    },
+    "folders": [
+        {
+            "path": "."
+        }
+    ]
+}

@@ -1,2 +1,6 @@
 myvenv/
 .env
+backend/__pycache__/
+backend/document management/__pycache__/
+backend/qa/__pycache__/
+config/__pycache__/

@@ -1,3 +1,11 @@
+import sys
+import os
+
+# Add the project root directory to the Python path.
+project_root = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(project_root)
+
+
 from flask import Flask, request, jsonify, render_template, send_from_directory, session
 from pymongo import MongoClient
 from bson import ObjectId
@@ -5,9 +13,14 @@ from config.config import Config
 from backend.document_management.uploader import DocumentUploader
 from backend.document_management.embedding_processor import EmbeddingProcessor
 from backend.qa.qa_system import QASystem
-import os
+
 
 app = Flask(__name__)
+
+"""
+Routes
+"""
+
 app.config.from_object(Config)
 
 # Initialize components
