@@ -29,6 +29,34 @@ class Config:
     
     # Language Support
     SUPPORTED_LANGUAGES = ['en', 'zh', 'pt', 'ja']
+
+    # Collections Configuration
+    COLLECTIONS = {
+        'FDA': {
+            'name': 'FDA',
+            'display_name': 'US FDA',
+            'color': 'blue',
+            'description': 'US FDA regulations, guidances, and submission requirements'
+        },
+        'NMPA': {
+            'name': 'NMPA', 
+            'display_name': 'China NMPA',
+            'color': 'red',
+            'description': 'NMPA requirements and registration documentation'
+        },
+        'PMDA': {
+            'name': 'PMDA',
+            'display_name': 'Japan PMDA', 
+            'color': 'green',
+            'description': 'PMDA approval and compliance documentation'
+        },
+        'ANVISA': {
+            'name': 'ANVISA',
+            'display_name': 'Brazil ANVISA',
+            'color': 'purple', 
+            'description': 'ANVISA registration materials and regulations'
+        }
+    }
     
     # WeChat Configuration
     """

@@ -1,92 +1,257 @@
 {% extends "base.html" %}
 
-{% block title %}Upload Document - Medical Regulatory KB{% endblock %}
-
 {% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">Upload Document</h1>
+        <p class="text-gray-600">Add new regulatory documents to the knowledge base</p>
+    </div>
 
-    Upload Regulatory Document
-    
-    
-        
-            Select Document (PDF, DOC, DOCX):
-            
-            Maximum file size: 50MB
-        
-        
-        
-            
-                Country: *
-                
-                    Select Country
-                    United States (USA)
-                    China
-                    Japan
-                    Brazil
-                    European Union
-                    Other
-                
-            
-            
-            
-                Document Type: *
-                
-                    Select Type
-                    Regulation
-                    Guideline
-                    Standard
-                    Notice
-                    Directive
-                
-            
-        
-        
-        
-            Regulation ID/Number: *
-            
-        
-        
-        
-            Issuing Authority: *
-            
-        
-        
-        
-            
-                Effective Date: *
-                
-            
-            
-            
-                Version (Optional):
-                
-            
-        
-        
-        
-            Upload Document
-            Clear Form
-        
-    
-    
-    
-    
-        
-    
+    <!-- Upload Form -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <form id="uploadForm" enctype="multipart/form-data">
+            <!-- File Upload -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Document File</label>
+                <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
+                    <input 
+                        type="file" 
+                        id="fileInput"
+                        name="file"
+                        accept=".pdf,.doc,.docx,.xlsx,.txt"
+                        class="hidden"
+                    >
+                    <div id="uploadArea" class="cursor-pointer">
+                        <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                            <span class="text-gray-600 text-xl">������</span>
+                        </div>
+                        <p class="text-gray-600 mb-1">
+                            <span class="text-indigo-600 font-medium">Click to upload</span> or drag and drop
+                        </p>
+                        <p class="text-sm text-gray-500">PDF, DOC, DOCX, XLSX, TXT (Max 50MB)</p>
+                    </div>
+                    <div id="fileInfo" class="hidden">
+                        <div class="flex items-center justify-center space-x-2 mb-2">
+                            <span class="text-green-600 text-xl">✅</span>
+                            <span class="font-medium text-gray-900" id="fileName"></span>
+                        </div>
+                        <button 
+                            type="button" 
+                            onclick="clearFile()"
+                            class="text-sm text-red-600 hover:text-red-800"
+                        >
+                            Remove file
+                        </button>
+                    </div>
+                </div>
+            </div>
 
+            <!-- Metadata Fields -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Country -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Country/Region</label>
+                    <select 
+                        name="country"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        required
+                    >
+                        <option value="">Select Country</option>
+                        <option value="USA">United States (FDA)</option>
+                        <option value="China">China (NMPA)</option>
+                        <option value="Japan">Japan (PMDA)</option>
+                        <option value="Brazil">Brazil (ANVISA)</option>
+                        <option value="EU">European Union</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Document Type -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Document Type</label>
+                    <select 
+                        name="document_type"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        required
+                    >
+                        <option value="">Select Type</option>
+                        <option value="regulation">Regulation</option>
+                        <option value="guidance">Guidance Document</option>
+                        <option value="manual">User Manual</option>
+                        <option value="standard">Technical Standard</option>
+                        <option value="submission">Submission Document</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Regulation ID -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Regulation ID</label>
+                    <input 
+                        type="text" 
+                        name="regulation_id"
+                        placeholder="e.g., 21 CFR 820, ISO 13485"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    >
+                </div>
+
+                <!-- Issuing Authority -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Issuing Authority</label>
+                    <input 
+                        type="text" 
+                        name="issuing_authority"
+                        placeholder="e.g., FDA, NMPA, ISO"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        required
+                    >
+                </div>
+                
+                <!-- Collections -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Collection</label>
+                    <select 
+                        name="collection"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        required
+                    >
+                        <option value="">Select Collection</option>
+                        <option value="FDA">FDA (US Food and Drug Administration)</option>
+                        <option value="NMPA">NMPA (China National Medical Products Administration)</option>
+                        <option value="PMDA">PMDA (Japan Pharmaceuticals and Medical Devices Agency)</option>
+                        <option value="ANVISA">ANVISA (Brazil National Health Surveillance Agency)</option>
+                    </select>
+                </div>
+
+                <!-- tag -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                    <input 
+                        type="text" 
+                        name="tags"
+                        placeholder="e.g., 510(k), QMS, Biocompatibility (comma separated)"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    >
+                </div>
+
+                <!-- Effective Date -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Effective Date</label>
+                    <input 
+                        type="date" 
+                        name="effective_date"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    >
+                </div>
+
+                <!-- Version -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Version</label>
+                    <input 
+                        type="text" 
+                        name="version"
+                        placeholder="e.g., v1.2, 2024 edition"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    >
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex items-center justify-end space-x-4">
+                <button 
+                    type="button"
+                    onclick="location.href='/documents'"
+                    class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                >
+                    Cancel
+                </button>
+                <button 
+                    type="submit"
+                    class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2"
+                    id="submitButton"
+                >
+                    <span>������</span>
+                    <span>Upload Document</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Processing Status -->
+    <div id="uploadStatus" class="hidden mt-6">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex items-center space-x-3">
+                <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+                <div>
+                    <p class="font-medium text-blue-900">Processing Document</p>
+                    <p class="text-sm text-blue-700">This may take a few minutes. The document will be available in the knowledge base once processing is complete.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
+<script>
+// File upload handling
+const fileInput = document.getElementById('fileInput');
+const uploadArea = document.getElementById('uploadArea');
+const fileInfo = document.getElementById('fileInfo');
+const fileName = document.getElementById('fileName');
 
-document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+uploadArea.addEventListener('click', () => fileInput.click());
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('border-indigo-400', 'bg-indigo-50');
+});
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
+});
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
+    if (e.dataTransfer.files.length) {
+        handleFileSelect(e.dataTransfer.files[0]);
+    }
+});
+
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) {
+        handleFileSelect(e.target.files[0]);
+    }
+});
+
+function handleFileSelect(file) {
+    if (file.size > 50 * 1024 * 1024) {
+        alert('File size must be less than 50MB');
+        return;
+    }
+    
+    fileName.textContent = file.name;
+    uploadArea.classList.add('hidden');
+    fileInfo.classList.remove('hidden');
+}
+
+function clearFile() {
+    fileInput.value = '';
+    uploadArea.classList.remove('hidden');
+    fileInfo.classList.add('hidden');
+}
+
+// Form submission
+document.getElementById('uploadForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     
-    const formData = new FormData(this);
-    const statusDiv = document.getElementById('uploadStatus');
-    const progressDiv = document.getElementById('uploadProgress');
+    const formData = new FormData(e.target);
+    const submitButton = document.getElementById('submitButton');
+    const uploadStatus = document.getElementById('uploadStatus');
     
-    // Show progress
-    progressDiv.style.display = 'block';
-    statusDiv.style.display = 'none';
+    // Show processing status
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<span>⏳</span><span>Uploading...</span>';
+    uploadStatus.classList.remove('hidden');
     
     try {
         const response = await fetch('/api/documents/upload', {
@@ -94,30 +259,46 @@ document.getElementById('uploadForm').addEventListener('submit', async function(
             body: formData
         });
         
-        const result = await response.json();
+        const data = await response.json();
         
-        progressDiv.style.display = 'none';
-        statusDiv.style.display = 'block';
-        
-        if (result.status === 'success') {
-            statusDiv.className = 'status-message success';
-            statusDiv.textContent = `Document uploaded successfully! Document ID: ${result.doc_id}`;
-            this.reset();
+        if (data.status === 'success') {
+            // Success
+            uploadStatus.innerHTML = `
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-green-600 text-xl">✅</span>
+                        <div>
+                            <p class="font-medium text-green-900">Document Uploaded Successfully</p>
+                            <p class="text-sm text-green-700">The document has been added to the knowledge base and is being processed.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
             
             // Redirect to documents page after 2 seconds
             setTimeout(() => {
-                window.location.href = '/documents';
+                location.href = '/documents';
             }, 2000);
         } else {
-            statusDiv.className = 'status-message error';
-            statusDiv.textContent = `Error: ${result.message}`;
+            throw new Error(data.message);
         }
     } catch (error) {
-        progressDiv.style.display = 'none';
-        statusDiv.style.display = 'block';
-        statusDiv.className = 'status-message error';
-        statusDiv.textContent = `Upload failed: ${error.message}`;
+        // Error
+        uploadStatus.innerHTML = `
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div class="flex items-center space-x-3">
+                    <span class="text-red-600 text-xl">❌</span>
+                    <div>
+                        <p class="font-medium text-red-900">Upload Failed</p>
+                        <p class="text-sm text-red-700">${error.message}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        submitButton.disabled = false;
+        submitButton.innerHTML = '<span>������</span><span>Upload Document</span>';
     }
 });
-
+</script>
 {% endblock %}

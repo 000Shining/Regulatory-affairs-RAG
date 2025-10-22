@@ -19,6 +19,7 @@ class DatabaseInitializer:
         documents.create_index([('document_type', ASCENDING)])
         documents.create_index([('language', ASCENDING)])
         documents.create_index([('regulation_id', ASCENDING)])
+        documents.create_index([('collection', ASCENDING)])
         documents.create_index([('content_text', TEXT)])
         
         # 2. Document Chunks Collection (for vector embeddings)
@@ -28,6 +29,7 @@ class DatabaseInitializer:
         chunks = self.db.document_chunks
         chunks.create_index([('document_id', ASCENDING)])
         chunks.create_index([('language', ASCENDING)])
+        chunks.create_index([('collection', ASCENDING)]) 
         
         # 3. QA Sessions Collection
         if 'qa_sessions' not in self.db.list_collection_names():
@@ -38,7 +40,69 @@ class DatabaseInitializer:
         qa_sessions.create_index([('user_id', ASCENDING)])
         qa_sessions.create_index([('timestamp', ASCENDING)])
         
+        # 4. Collections Metadata Collection 
+        if 'collections' not in self.db.list_collection_names():
+            self.db.create_collection('collections')
+        
+        collections = self.db.collections
+        collections.create_index([('name', ASCENDING)], unique=True)
+
+        # Insert default collection data
+        self._create_default_collections()
+
         print("✓ Database collections created successfully!")
+    
+
+    def _create_default_collections(self):
+        """创建默认的监管机构集合"""
+        default_collections = [
+            {
+                'name': 'FDA',
+                'display_name': 'US FDA',
+                'description': 'US FDA regulations, guidances, and submission requirements for medical device compliance.',
+                'country': 'USA',
+                'authority': 'FDA',
+                'document_count': 127,
+                'color': 'blue',
+                'created_at': datetime.now()
+            },
+            {
+                'name': 'NMPA',
+                'display_name': 'China NMPA', 
+                'description': 'NMPA requirements and registration documentation for medical devices in China.',
+                'country': 'China',
+                'authority': 'NMPA',
+                'document_count': 89,
+                'color': 'red',
+                'created_at': datetime.now()
+            },
+            {
+                'name': 'PMDA',
+                'display_name': 'Japan PMDA',
+                'description': 'PMDA approval and compliance documentation for medical devices in Japan.',
+                'country': 'Japan', 
+                'authority': 'PMDA',
+                'document_count': 64,
+                'color': 'green',
+                'created_at': datetime.now()
+            },
+            {
+                'name': 'ANVISA',
+                'display_name': 'Brazil ANVISA',
+                'description': 'ANVISA registration materials and regulations for medical devices in Brazil.',
+                'country': 'Brazil',
+                'authority': 'ANVISA', 
+                'document_count': 42,
+                'color': 'purple',
+                'created_at': datetime.now()
+            }
+        ]
+        
+        collections = self.db.collections
+        for collection in default_collections:
+            if not collections.find_one({'name': collection['name']}):
+                collections.insert_one(collection)
+    
     
     def verify_setup(self):
         """Verify database setup"""

@@ -21,37 +21,107 @@ class QASystem:
         from backend.document_management.embedding_processor import EmbeddingProcessor
         self.embedding_processor = EmbeddingProcessor()
     
-    def semantic_search(self, query, top_k=5):
-        """Find most relevant document chunks using vector similarity"""
+    def semantic_search(self, query, collection_filter=None, top_k=5):
+        """Find most relevant document chunks using vector similarity with collection filtering"""
         query_embedding = self.embedding_processor.generate_embedding(query)
         
         if query_embedding is None:
             return []
         
-        # Get all document chunks
-        all_chunks = list(self.db.document_chunks.find())
+        # 使用 embedding_processor 的新方法进行相似性搜索
+        return self.embedding_processor.get_similar_chunks(query_embedding, collection_filter, top_k)
+    
+    # 修改 format_answer 方法以使用页面信息
+    def format_answer(self, question, relevant_chunks):
+        """Format answer in the required regulatory format"""
+        if not relevant_chunks:
+            return {
+                'regulatory_basis': 'No relevant regulation found',
+                'original_text_link': 'No relevant original text in the knowledge base',
+                'detailed_analysis': 'Unable to provide analysis without relevant regulatory documents.'
+            }
         
-        # Calculate cosine similarity
-        similarities = []
-        for chunk in all_chunks:
-            chunk_embedding = np.array(chunk['embedding'])
-            query_emb = np.array(query_embedding)
-            
-            # Cosine similarity
-            similarity = np.dot(query_emb, chunk_embedding) / (
-                np.linalg.norm(query_emb) * np.linalg.norm(chunk_embedding)
-            )
-            
-            similarities.append({
-                'chunk': chunk,
-                'similarity': similarity
+        # 获取最相关的块
+        best_chunk = relevant_chunks[0]['chunk']
+        
+        # 获取文档详情
+        document = self.db.documents.find_one({'_id': best_chunk['document_id']})
+        
+        if not document:
+            return {
+                'regulatory_basis': 'Document reference error',
+                'original_text_link': 'No relevant original text in the knowledge base',
+                'detailed_analysis': 'Error retrieving document information.'
+            }
+        
+        # 格式化监管依据
+        regulatory_basis = f"{document.get('country', 'Unknown')} - {document.get('issuing_authority', 'Unknown')} - {document.get('regulation_id', 'Unknown')}"
+        
+        # 创建PDF链接
+        if document.get('file_format') == 'pdf':
+            pdf_link = f"/static/pdfs/{document['filename']}"
+        else:
+            pdf_link = "Document not available as PDF"
+        
+        # 收集前几个块的内容作为上下文
+        context = "\n\n".join([chunk['chunk']['chunk_text'] for chunk in relevant_chunks[:3]])
+        
+        # 使用DeepSeek生成详细分析
+        analysis = self.generate_analysis(question, context, regulatory_basis)
+        
+        # 构建引用信息（包含页面号）
+        citations = []
+        for i, chunk_info in enumerate(relevant_chunks[:3]):
+            chunk = chunk_info['chunk']
+            page_info = f"p.{chunk.get('page_number', 1)}" if chunk.get('page_number') else ""
+            citation_text = f"{document.get('original_name', 'Unknown Document')} {page_info}"
+            citations.append({
+                'text': citation_text,
+                'page': chunk.get('page_number', 1),
+                'document_id': str(document['_id']),
+                'similarity': chunk_info['similarity']
             })
         
-        # Sort by similarity
-        similarities.sort(key=lambda x: x['similarity'], reverse=True)
-        
-        return similarities[:top_k]
+        return {
+            'regulatory_basis': regulatory_basis,
+            'original_text_link': pdf_link,
+            'original_text_excerpt': best_chunk['chunk_text'][:500] + "...",
+            'detailed_analysis': analysis,
+            'source_document': document.get('original_name', 'Unknown'),
+            'confidence_score': relevant_chunks[0]['similarity'],
+            'citations': citations  # 新增：引用列表
+        }
     
+    def ask_question(self, question, session_id=None, user_id="default", collection_filter=None):
+        """Main function to handle questions with collection filtering"""
+        if not session_id:
+            session_id = str(uuid.uuid4())
+        
+        # Perform semantic search with collection filter
+        relevant_chunks = self.semantic_search(question, collection_filter)
+        
+        # Format answer
+        answer = self.format_answer(question, relevant_chunks)
+        
+        # Save to database
+        qa_record = {
+            'session_id': session_id,
+            'user_id': user_id,
+            'question': question,
+            'question_language': 'english',
+            'answer': answer,
+            'collection_filter': collection_filter,  # 保存使用的集合过滤
+            'timestamp': datetime.now(),
+            'confidence_score': answer.get('confidence_score', 0)
+        }
+        
+        self.db.qa_sessions.insert_one(qa_record)
+        
+        return {
+            'session_id': session_id,
+            'answer': answer
+        }
+            
     def format_answer(self, question, relevant_chunks):
         """Format answer in the required regulatory format"""
         if not relevant_chunks:
