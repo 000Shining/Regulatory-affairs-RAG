@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">Collections</h1>
+        <p class="text-gray-600">Browse documents by regulatory authority</p>
+    </div>
+
+    <!-- Collection Tabs -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+        <div class="border-b border-gray-200">
+            <nav class="flex space-x-8 px-6">
+                <button 
+                    class="py-4 px-1 border-b-2 border-indigo-600 text-sm font-medium text-indigo-600"
+                    onclick="showCollection('fda')"
+                >
+                    FDA
+                </button>
+                <button 
+                    class="py-4 px-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                    onclick="showCollection('nmpa')"
+                >
+                    NMPA
+                </button>
+                <button 
+                    class="py-4 px-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                    onclick="showCollection('pmda')"
+                >
+                    PMDA
+                </button>
+                <button 
+                    class="py-4 px-1 border-b-2 border-transparent text-sm font-medium text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                    onclick="showCollection('anvisa')"
+                >
+                    ANVISA
+                </button>
+            </nav>
+        </div>
+
+        <!-- FDA Collection (Default) -->
+        <div id="fda-collection" class="p-6">
+            <div class="mb-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-2">FDA Collection</h2>
+                <p class="text-gray-600">
+                    US FDA regulations, guidances, and submission requirements for medical device compliance.
+                </p>
+                <div class="flex items-center space-x-4 mt-3 text-sm text-gray-500">
+                    <span>127 documents</span>
+                    <span>•</span>
+                    <span>Maintained by Regulatory Affairs</span>
+                </div>
+            </div>
+
+            <!-- Featured Documents -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Featured Doc 1 -->
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-8 h-8 bg-red-100 rounded flex items-center justify-center">
+                            <span class="text-red-600 text-xs font-medium">PDF</span>
+                        </div>
+                        <span class="text-xs text-gray-500">2 days ago</span>
+                    </div>
+                    <h3 class="font-medium text-gray-900 mb-1">FDA 510(k) Guidance 2025</h3>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">FDA 510(k)</span>
+                    </div>
+                </div>
+
+                <!-- Featured Doc 2 -->
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-8 h-8 bg-red-100 rounded flex items-center justify-center">
+                            <span class="text-red-600 text-xs font-medium">PDF</span>
+                        </div>
+                        <span class="text-xs text-gray-500">1 week ago</span>
+                    </div>
+                    <h3 class="font-medium text-gray-900 mb-1">QSR 21 CFR 820</h3>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">Quality System</span>
+                    </div>
+                </div>
+
+                <!-- Featured Doc 3 -->
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-8 h-8 bg-red-100 rounded flex items-center justify-center">
+                            <span class="text-red-600 text-xs font-medium">PDF</span>
+                        </div>
+                        <span class="text-xs text-gray-500">3 days ago</span>
+                    </div>
+                    <h3 class="font-medium text-gray-900 mb-1">PMA Requirements Guide</h3>
+                    <div class="flex items-center space-x-2">
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">PMA</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View All Button -->
+            <div class="mt-6">
+                <button 
+                    onclick="location.href='/documents?collection=fda'"
+                    class="text-indigo-600 hover:text-indigo-800 font-medium"
+                >
+                    View all FDA documents →
+                </button>
+            </div>
+        </div>
+
+        <!-- Other Collections (Hidden by Default) -->
+        <div id="nmpa-collection" class="p-6 hidden">
+            <!-- NMPA content similar to FDA -->
+            <div class="text-center py-8">
+                <p class="text-gray-500">NMPA collection content</p>
+            </div>
+        </div>
+
+        <div id="pmda-collection" class="p-6 hidden">
+            <!-- PMDA content similar to FDA -->
+            <div class="text-center py-8">
+                <p class="text-gray-500">PMDA collection content</p>
+            </div>
+        </div>
+
+        <div id="anvisa-collection" class="p-6 hidden">
+            <!-- ANVISA content similar to FDA -->
+            <div class="text-center py-8">
+                <p class="text-gray-500">ANVISA collection content</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Collections Overview -->
+    <div>
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">All Collections</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- FDA Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer" onclick="showCollection('fda')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <span class="text-blue-600 font-semibold">FDA</span>
+                    </div>
+                    <span class="text-sm text-gray-500">127 documents</span>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">US FDA Regulations</h3>
+                <p class="text-gray-600 text-sm">FDA regulations, guidances, and submission requirements for medical device compliance in the United States.</p>
+            </div>
+
+            <!-- NMPA Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer" onclick="showCollection('nmpa')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                        <span class="text-red-600 font-semibold">NMPA</span>
+                    </div>
+                    <span class="text-sm text-gray-500">89 documents</span>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">China NMPA</h3>
+                <p class="text-gray-600 text-sm">NMPA requirements and registration documentation for medical devices in China.</p>
+            </div>
+
+            <!-- PMDA Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer" onclick="showCollection('pmda')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <span class="text-green-600 font-semibold">PMDA</span>
+                    </div>
+                    <span class="text-sm text-gray-500">64 documents</span>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Japan PMDA</h3>
+                <p class="text-gray-600 text-sm">PMDA approval and compliance documentation for medical devices in Japan.</p>
+            </div>
+
+            <!-- ANVISA Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer" onclick="showCollection('anvisa')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <span class="text-purple-600 font-semibold">ANVISA</span>
+                    </div>
+                    <span class="text-sm text-gray-500">42 documents</span>
+                </div>
+                <h3 class="font-semibold text-gray-900 mb-2">Brazil ANVISA</h3>
+                <p class="text-gray-600 text-sm">ANVISA registration materials and regulations for medical devices in Brazil.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showCollection(collectionId) {
+    // Hide all collections
+    document.querySelectorAll('[id$="-collection"]').forEach(el => {
+        el.classList.add('hidden');
+    });
+    
+    // Show selected collection
+    document.getElementById(`${collectionId}-collection`).classList.remove('hidden');
+    
+    // Update tab styles
+    document.querySelectorAll('nav button').forEach(button => {
+        button.classList.remove('border-indigo-600', 'text-indigo-600');
+        button.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    // Style active tab
+    event.target.classList.add('border-indigo-600', 'text-indigo-600');
+    event.target.classList.remove('border-transparent', 'text-gray-500');
+}
+</script>
+{% endblock %}

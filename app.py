@@ -48,10 +48,15 @@ def documents_page():
     """Document list page"""
     return render_template('documents.html')
 
-@app.route('/qa')
+@app.route('/chat')
 def qa_page():
     """QA interface page"""
-    return render_template('qa.html')
+    return render_template('chat.html')
+
+@app.route('/collections')
+def collection_page():
+    """collection list page"""
+    return render_template('collection.html')    
 
 # API Endpoints
 
@@ -71,13 +76,16 @@ def upload_document():
         'regulation_id': request.form.get('regulation_id'),
         'issuing_authority': request.form.get('issuing_authority'),
         'effective_date': request.form.get('effective_date'),
-        'version': request.form.get('version', '')
+        'version': request.form.get('version', ''),
+        'collection': request.form.get('collection'),  # 新增：集合字段
+        'tags': request.form.get('tags', ''),  # 新增：标签字段
+        'display_name': request.form.get('display_name', file.filename)  # 新增：显示名称
     }
     
     result = uploader.upload_document(file, metadata)
     
     if result['status'] == 'success':
-        # Process embeddings in background (in production, use Celery)
+        # Process embeddings in background
         doc_id = ObjectId(result['doc_id'])
         embedding_processor.process_document(doc_id)
     
@@ -91,6 +99,8 @@ def list_documents():
         country = request.args.get('country')
         doc_type = request.args.get('document_type')
         language = request.args.get('language')
+        collection = request.args.get('collection') 
+        search = request.args.get('search')  
         
         # Build query
         query = {}
@@ -100,11 +110,15 @@ def list_documents():
             query['document_type'] = doc_type
         if language:
             query['language'] = language
+        if collection:
+            query['collection'] = collection
+        if search:
+            query['$text'] = {'$search': search}
         
         # Get documents
         documents = list(db.documents.find(query).sort('upload_time', -1))
         
-        # Convert ObjectId to string
+        # Convert ObjectId to string and format dates
         for doc in documents:
             doc['_id'] = str(doc['_id'])
             if 'upload_time' in doc:
@@ -117,27 +131,55 @@ def list_documents():
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
-@app.route('/api/documents/', methods=['GET'])
-def get_document(doc_id):
-    """Get specific document details"""
+@app.route('/api/collections', methods=['GET'])
+def list_collections():
+    """Get list of all collections"""
     try:
-        document = db.documents.find_one({'_id': ObjectId(doc_id)})
+        collections = list(db.collections.find().sort('name', 1))
         
-        if not document:
-            return jsonify({'status': 'error', 'message': 'Document not found'}), 404
+        # Convert ObjectId to string
+        for coll in collections:
+            coll['_id'] = str(coll['_id'])
+            if 'created_at' in coll:
+                coll['created_at'] = coll['created_at'].isoformat()
         
-        document['_id'] = str(document['_id'])
-        if 'upload_time' in document:
-            document['upload_time'] = document['upload_time'].isoformat()
-        if 'effective_date' in document and document['effective_date']:
-            document['effective_date'] = document['effective_date'].isoformat()
-        
-        return jsonify({'status': 'success', 'document': document})
+        return jsonify({'status': 'success', 'collections': collections})
     
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
-@app.route('/api/qa/ask', methods=['POST'])
+@app.route('/api/collections/<collection_name>', methods=['GET'])
+def get_collection_documents(collection_name):
+    """Get documents for a specific collection"""
+    try:
+        # Get documents for this collection
+        documents = list(db.documents.find({'collection': collection_name}).sort('upload_time', -1))
+        
+        # Get collection info
+        collection_info = db.collections.find_one({'name': collection_name})
+        
+        # Convert ObjectId to string
+        for doc in documents:
+            doc['_id'] = str(doc['_id'])
+            if 'upload_time' in doc:
+                doc['upload_time'] = doc['upload_time'].isoformat()
+        
+        if collection_info:
+            collection_info['_id'] = str(collection_info['_id'])
+            if 'created_at' in collection_info:
+                collection_info['created_at'] = collection_info['created_at'].isoformat()
+        
+        return jsonify({
+            'status': 'success', 
+            'documents': documents,
+            'collection': collection_info,
+            'count': len(documents)
+        })
+    
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/chat/ask', methods=['POST'])
 def ask_question():
     """Handle question asking"""
     try:
@@ -154,7 +196,7 @@ def ask_question():
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
-@app.route('/api/qa/continue', methods=['POST'])
+@app.route('/api/chat/continue', methods=['POST'])
 def continue_conversation():
     """Handle multi-round conversation"""
     try:
@@ -171,7 +213,7 @@ def continue_conversation():
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
-@app.route('/api/qa/history/', methods=['GET'])
+@app.route('/api/chat/history/', methods=['GET'])
 def get_qa_history(session_id):
     """Get QA session history"""
     try:

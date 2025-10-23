@@ -1,28 +1,197 @@
-{% block title %}Medical Device Regulatory Knowledge Base{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Medical Device Regulatory Knowledge Base{% endblock %}</title>
     
-
-
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
     
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
         
-        Medical Device Regulatory KB
+        .sidebar {
+            width: 280px;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+        }
+        
+        .citation-chip {
+            background-color: #e0e7ff;
+            color: #3730a3;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .citation-chip:hover {
+            background-color: #c7d2fe;
+        }
+        
+        /* Icon styles */
+        .icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+        }
+        
+        .icon-home {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' /%3E%3C/svg%3E");
+        }
+        
+        .icon-chat {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' /%3E%3C/svg%3E");
+        }
+        
+        .icon-documents {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' /%3E%3C/svg%3E");
+        }
+        
+        .icon-collections {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4' /%3E%3C/svg%3E");
+        }
+        
+        .icon-search {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z' /%3E%3C/svg%3E");
+        }
+        
+        .icon-notification {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' /%3E%3C/svg%3E");
+        }
+        
+        /* Active state icon color */
+        .nav-item.active .icon {
+            background-color: #4f46e5; /* indigo-600 */
+        }
+        
+        .nav-item:not(.active) .icon {
+            background-color: #6b7280; /* gray-500 */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Sidebar -->
+    <div class="sidebar fixed inset-y-0 left-0 bg-white border-r border-gray-200 flex flex-col">
+        <!-- Logo -->
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+                    <span class="text-white font-bold text-sm">MD</span>
+                </div>
+                <div>
+                    <h1 class="font-semibold text-gray-900">Medical Device</h1>
+                    <p class="text-sm text-gray-500">Regulatory KB</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="flex-1 p-4">
+            <div class="space-y-2">
+                <a href="/" class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg {% if request.path == '/' %}bg-gray-100 text-indigo-600 active{% endif %}">
+                    <span class="icon icon-home"></span>
+                    <span>Home</span>
+                </a>
+                <a href="/chat" class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg {% if request.path == '/chat' %}bg-gray-100 text-indigo-600 active{% endif %}">
+                    <span class="icon icon-chat"></span>
+                    <span>Chat</span>
+                </a>
+                <a href="/documents" class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg {% if request.path == '/documents' %}bg-gray-100 text-indigo-600 active{% endif %}">
+                    <span class="icon icon-documents"></span>
+                    <span>Documents</span>
+                </a>
+                <a href="/collections" class="nav-item flex items-center space-x-3 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg {% if request.path == '/collections' %}bg-gray-100 text-indigo-600 active{% endif %}">
+                    <span class="icon icon-collections"></span>
+                    <span>Collections</span>
+                </a>
+            </div>
             
-            Home
-            Upload
-            Documents
-            Q&A
-            
-        
+            <!-- Collections Section -->
+            <div class="mt-8">
+                <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Collections</h3>
+                <div class="mt-2 space-y-1">
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        <span>FDA</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                        <span>NMPA</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                        <span>PMDA</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+                        <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
+                        <span>ANVISA</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content flex-1 flex flex-col min-h-screen">
+        <!-- Top Bar -->
+        <header class="bg-white border-b border-gray-200">
+            <div class="flex items-center justify-between px-8 py-4">
+                <!-- Search Bar -->
+                <div class="flex-1 max-w-2xl">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            placeholder="Search documents, questions, or topics..."
+                            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
+                            <span class="icon icon-search"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- User Menu -->
+                <div class="flex items-center space-x-4">
+                    <button class="p-2 text-gray-500 hover:text-gray-700">
+                        <span class="icon icon-notification"></span>
+                    </button>
+                    <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                        <span class="text-sm font-medium text-gray-700">U</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="flex-1 p-8">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        // Global search functionality
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const query = this.value.trim();
+                if (query) {
+                    window.location.href = `/documents?search=${encodeURIComponent(query)}`;
+                }
+            }
+        });
+    </script>
     
-    
-    
-    {% block content %}{% endblock %}
-    
-    
-    
-        
-        &copy; 2024 Medical Device Regulatory Knowledge Base
-        
-    
-    
-    
-{% block scripts %}{% endblock %}
+    {% block scripts %}{% endblock %}
+</body>
+</html>

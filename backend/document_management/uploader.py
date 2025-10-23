@@ -157,6 +157,22 @@ class DocumentUploader:
             # Detect language
             detected_language = self.detect_language(content['text'])
             
+            # Handle effective_date conversion safely
+            effective_date = None
+            if metadata.get('effective_date'):
+                try:
+                    effective_date = datetime.strptime(metadata.get('effective_date'), '%Y-%m-%d')
+                except ValueError:
+                    print(f"Warning: Invalid effective_date format: {metadata.get('effective_date')}")
+            
+            # Handle tags conversion
+            tags = []
+            if metadata.get('tags'):
+                if isinstance(metadata['tags'], str):
+                    tags = [tag.strip() for tag in metadata['tags'].split(',') if tag.strip()]
+                elif isinstance(metadata['tags'], list):
+                    tags = metadata['tags']
+            
             # Prepare document data
             document_data = {
                 'filename': unique_filename,
@@ -169,25 +185,46 @@ class DocumentUploader:
                 'document_type': metadata.get('document_type'),
                 'regulation_id': metadata.get('regulation_id'),
                 'issuing_authority': metadata.get('issuing_authority'),
-                'effective_date': datetime.strptime(metadata.get('effective_date'), '%Y-%m-%d') if metadata.get('effective_date') else None,
+                'effective_date': effective_date,
                 'version': metadata.get('version', ''),
                 'language': detected_language,
                 'content_text': content['text'],
                 'extracted_images': content['images'],
                 'page_count': content['page_count'],
                 'processing_status': 'completed',
-                'last_updated': datetime.now()
+                'last_updated': datetime.now(),
+                'collection': metadata.get('collection'),
+                'tags': tags,
+                'display_name': metadata.get('display_name', original_filename)  # 显示名称
             }
             
             # Insert into database
             result = self.db.documents.insert_one(document_data)
             
+            # 更新集合文档计数
+            if metadata.get('collection'):
+                self._update_collection_count(metadata.get('collection'))
+            
             return {
                 'status': 'success',
                 'doc_id': str(result.inserted_id),
                 'filename': unique_filename,
-                'language': detected_language
+                'language': detected_language,
+                'collection': metadata.get('collection')
             }
             
         except Exception as e:
             return {'status': 'error', 'message': str(e)}
+    
+    def _update_collection_count(self, collection_name):
+        """更新集合文档计数"""
+        try:
+            collection_doc = self.db.collections.find_one({'name': collection_name})
+            if collection_doc:
+                document_count = self.db.documents.count_documents({'collection': collection_name})
+                self.db.collections.update_one(
+                    {'name': collection_name},
+                    {'$set': {'document_count': document_count}}
+                )
+        except Exception as e:
+            print(f"Error updating collection count: {e}")
