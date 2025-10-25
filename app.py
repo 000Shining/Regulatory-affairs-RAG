@@ -5,7 +5,6 @@ import os
 project_root = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(project_root)
 
-
 from flask import Flask, request, jsonify, render_template, send_from_directory, session
 from pymongo import MongoClient
 from bson import ObjectId
@@ -13,7 +12,8 @@ from config.config import Config
 from backend.document_management.uploader import DocumentUploader
 from backend.document_management.embedding_processor import EmbeddingProcessor
 from backend.qa.qa_system import QASystem
-
+from utils.validators import DocumentValidator
+from utils.data_fetchers import DataFetcher
 
 app = Flask(__name__)
 
@@ -27,6 +27,7 @@ app.config.from_object(Config)
 uploader = DocumentUploader()
 embedding_processor = EmbeddingProcessor()
 qa_system = QASystem()
+data_fetcher = DataFetcher()
 
 # MongoDB client
 client = MongoClient(app.config['MONGODB_URI'])
@@ -62,34 +63,74 @@ def collection_page():
 
 @app.route('/api/documents/upload', methods=['POST'])
 def upload_document():
-    """Handle document upload"""
-    if 'file' not in request.files:
-        return jsonify({'status': 'error', 'message': 'No file provided'}), 400
+    """Handle document upload with validation"""
+    try:
+        # Check if file exists
+        if 'file' not in request.files:
+            return jsonify({'status': 'error', 'message': 'No file provided'}), 400
+        
+        file = request.files['file']
+        if file.filename == '':
+            return jsonify({'status': 'error', 'message': 'No file selected'}), 400
+        
+        # Prepare metadata
+        metadata = {
+            'country': request.form.get('country', '').strip(),
+            'document_type': request.form.get('document_type', '').strip(),
+            'regulation_id': request.form.get('regulation_id', '').strip(),
+            'issuing_authority': request.form.get('issuing_authority', '').strip(),
+            'effective_date': request.form.get('effective_date', '').strip(),
+            'version': request.form.get('version', '').strip(),
+            'collection': request.form.get('collection', '').strip(),
+            'tags': request.form.get('tags', '').strip(),
+            'display_name': request.form.get('display_name', file.filename).strip()
+        }
+        
+        # Parse tags
+        if metadata['tags']:
+            tags_list = [tag.strip() for tag in metadata['tags'].split(',') if tag.strip()]
+            metadata['tags'] = tags_list
+        else:
+            metadata['tags'] = []
+        
+        # Validate all fields
+        is_valid, errors = DocumentValidator.validate_all(file, metadata)
+        
+        if not is_valid:
+            return jsonify({
+                'status': 'error',
+                'message': 'Validation failed',
+                'errors': errors
+            }), 400
+        
+        # Additional file size check
+        file.seek(0, os.SEEK_END)
+        file_size = file.tell()
+        file.seek(0)
+        
+        is_valid, error = DocumentValidator.validate_file_size(file_size)
+        if not is_valid:
+            return jsonify({'status': 'error', 'message': error}), 400
+        
+        # Upload document
+        result = uploader.upload_document(file, metadata)
+        
+        if result['status'] == 'success':
+            # Add new tags to tag list
+            for tag in metadata['tags']:
+                data_fetcher.add_tag_to_list(tag)
+            
+            # Process embeddings in background
+            doc_id = ObjectId(result['doc_id'])
+            embedding_processor.process_document(doc_id)
+        
+        return jsonify(result)
     
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({'status': 'error', 'message': 'No file selected'}), 400
-    
-    metadata = {
-        'country': request.form.get('country'),
-        'document_type': request.form.get('document_type'),
-        'regulation_id': request.form.get('regulation_id'),
-        'issuing_authority': request.form.get('issuing_authority'),
-        'effective_date': request.form.get('effective_date'),
-        'version': request.form.get('version', ''),
-        'collection': request.form.get('collection'),  # 新增：集合字段
-        'tags': request.form.get('tags', ''),  # 新增：标签字段
-        'display_name': request.form.get('display_name', file.filename)  # 新增：显示名称
-    }
-    
-    result = uploader.upload_document(file, metadata)
-    
-    if result['status'] == 'success':
-        # Process embeddings in background
-        doc_id = ObjectId(result['doc_id'])
-        embedding_processor.process_document(doc_id)
-    
-    return jsonify(result)
+    except Exception as e:
+        return jsonify({
+            'status': 'error',
+            'message': f'Upload failed: {str(e)}'
+        }), 500
 
 @app.route('/api/documents', methods=['GET'])
 def list_documents():
@@ -127,6 +168,69 @@ def list_documents():
                 doc['effective_date'] = doc['effective_date'].isoformat()
         
         return jsonify({'status': 'success', 'documents': documents})
+    
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+# New API endpoints for data fetching
+
+@app.route('/api/countries', methods=['GET'])
+def get_countries():
+    """Get list of all countries"""
+    try:
+        countries = data_fetcher.get_all_countries()
+        return jsonify({'status': 'success', 'countries': countries})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/collections/list', methods=['GET'])
+def get_collections_list():
+    """Get list of all collections"""
+    try:
+        collections = data_fetcher.get_collection_list()
+        return jsonify({'status': 'success', 'collections': collections})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/tags', methods=['GET'])
+def get_tags():
+    """Get list of all tags or search tags"""
+    try:
+        search_term = request.args.get('search', '')
+        if search_term:
+            tags = data_fetcher.search_similar_tags(search_term)
+        else:
+            tags = data_fetcher.get_tag_list()
+        return jsonify({'status': 'success', 'tags': tags})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/validate/field', methods=['POST'])
+def validate_field():
+    """Validate a single field"""
+    try:
+        data = request.get_json()
+        field_name = data.get('field')
+        field_value = data.get('value')
+        
+        if field_name == 'regulation_id':
+            is_valid, error = DocumentValidator.validate_regulation_id(field_value)
+        elif field_name == 'issuing_authority':
+            is_valid, error = DocumentValidator.validate_issuing_authority(field_value)
+        elif field_name == 'tag':
+            is_valid, error = DocumentValidator.validate_tag(field_value)
+        elif field_name == 'version':
+            is_valid, error = DocumentValidator.validate_version(field_value)
+        elif field_name == 'effective_date':
+            is_valid, error = DocumentValidator.validate_effective_date(field_value)
+        else:
+            return jsonify({'status': 'error', 'message': 'Unknown field'}), 400
+        
+        return jsonify({
+            'status': 'success',
+            'valid': is_valid,
+            'error': error
+        })
     
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
@@ -213,7 +317,7 @@ def continue_conversation():
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
-@app.route('/api/chat/history/', methods=['GET'])
+@app.route('/api/chat/history/<session_id>', methods=['GET'])
 def get_qa_history(session_id):
     """Get QA session history"""
     try:
@@ -259,7 +363,7 @@ def search_documents():
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
-@app.route('/static/pdfs/')
+@app.route('/static/pdfs/<filename>')
 def serve_pdf(filename):
     """Serve PDF files"""
     return send_from_directory(app.config['PDF_FOLDER'], filename)
