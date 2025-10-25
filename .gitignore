@@ -6,3 +6,4 @@ config/__pycache__/
 static/pdfs/
 uploads/
 backend/document_management/__pycache__
+utils/__pycache__
