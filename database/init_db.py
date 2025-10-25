@@ -20,6 +20,7 @@ class DatabaseInitializer:
         documents.create_index([('language', ASCENDING)])
         documents.create_index([('regulation_id', ASCENDING)])
         documents.create_index([('collection', ASCENDING)])
+        documents.create_index([('tags', ASCENDING)])  # Index for tags array
         documents.create_index([('content_text', TEXT)])
         
         # 2. Document Chunks Collection (for vector embeddings)
@@ -46,6 +47,14 @@ class DatabaseInitializer:
         
         collections = self.db.collections
         collections.create_index([('name', ASCENDING)], unique=True)
+        
+        # 5. Tags Collection (NEW)
+        if 'tags' not in self.db.list_collection_names():
+            self.db.create_collection('tags')
+        
+        tags = self.db.tags
+        tags.create_index([('name', ASCENDING)], unique=True)
+        tags.create_index([('usage_count', ASCENDING)])
 
         # Insert default collection data
         self._create_default_collections()
@@ -54,7 +63,7 @@ class DatabaseInitializer:
     
 
     def _create_default_collections(self):
-        """创建默认的监管机构集合"""
+        """Create default regulatory authority collections"""
         default_collections = [
             {
                 'name': 'FDA',
@@ -62,7 +71,7 @@ class DatabaseInitializer:
                 'description': 'US FDA regulations, guidances, and submission requirements for medical device compliance.',
                 'country': 'USA',
                 'authority': 'FDA',
-                'document_count': 127,
+                'document_count': 0,
                 'color': 'blue',
                 'created_at': datetime.now()
             },
@@ -72,7 +81,7 @@ class DatabaseInitializer:
                 'description': 'NMPA requirements and registration documentation for medical devices in China.',
                 'country': 'China',
                 'authority': 'NMPA',
-                'document_count': 89,
+                'document_count': 0,
                 'color': 'red',
                 'created_at': datetime.now()
             },
@@ -82,7 +91,7 @@ class DatabaseInitializer:
                 'description': 'PMDA approval and compliance documentation for medical devices in Japan.',
                 'country': 'Japan', 
                 'authority': 'PMDA',
-                'document_count': 64,
+                'document_count': 0,
                 'color': 'green',
                 'created_at': datetime.now()
             },
@@ -92,7 +101,7 @@ class DatabaseInitializer:
                 'description': 'ANVISA registration materials and regulations for medical devices in Brazil.',
                 'country': 'Brazil',
                 'authority': 'ANVISA', 
-                'document_count': 42,
+                'document_count': 0,
                 'color': 'purple',
                 'created_at': datetime.now()
             }
