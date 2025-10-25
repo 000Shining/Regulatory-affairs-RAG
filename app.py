@@ -65,6 +65,8 @@ def collection_page():
 def upload_document():
     """Handle document upload with validation"""
     try:
+        from datetime import datetime
+        
         # Check if file exists
         if 'file' not in request.files:
             return jsonify({'status': 'error', 'message': 'No file provided'}), 400
@@ -83,7 +85,10 @@ def upload_document():
             'version': request.form.get('version', '').strip(),
             'collection': request.form.get('collection', '').strip(),
             'tags': request.form.get('tags', '').strip(),
-            'display_name': request.form.get('display_name', file.filename).strip()
+            'file_name': request.form.get('file_name', '').strip(),
+            'status': request.form.get('status', '').strip(),
+            'display_name': request.form.get('display_name', file.filename).strip(),
+            'update_time': datetime.now()  # Automatically capture current time
         }
         
         # Parse tags
@@ -359,6 +364,109 @@ def search_documents():
                 doc['upload_time'] = doc['upload_time'].isoformat()
         
         return jsonify({'status': 'success', 'results': results})
+    
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/documents/<doc_id>', methods=['GET'])
+def get_document(doc_id):
+    """Get a single document by ID"""
+    try:
+        document = db.documents.find_one({'_id': ObjectId(doc_id)})
+        
+        if not document:
+            return jsonify({'status': 'error', 'message': 'Document not found'}), 404
+        
+        document['_id'] = str(document['_id'])
+        if 'upload_time' in document:
+            document['upload_time'] = document['upload_time'].isoformat()
+        if 'update_time' in document:
+            document['update_time'] = document['update_time'].isoformat()
+        if 'effective_date' in document and document['effective_date']:
+            document['effective_date'] = document['effective_date'].isoformat()
+        
+        return jsonify({'status': 'success', 'document': document})
+    
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/documents/<doc_id>', methods=['PUT'])
+def update_document(doc_id):
+    """Update document metadata"""
+    try:
+        from datetime import datetime
+        
+        data = request.get_json()
+        
+        # Prepare update data
+        update_data = {
+            'country': data.get('country', '').strip(),
+            'document_type': data.get('document_type', '').strip(),
+            'regulation_id': data.get('regulation_id', '').strip(),
+            'issuing_authority': data.get('issuing_authority', '').strip(),
+            'effective_date': data.get('effective_date', '').strip(),
+            'version': data.get('version', '').strip(),
+            'collection': data.get('collection', '').strip(),
+            'file_name': data.get('file_name', '').strip(),
+            'status': data.get('status', '').strip(),
+            'update_time': datetime.now()
+        }
+        
+        # Parse tags
+        if 'tags' in data:
+            if isinstance(data['tags'], str):
+                tags_list = [tag.strip() for tag in data['tags'].split(',') if tag.strip()]
+            else:
+                tags_list = data['tags']
+            update_data['tags'] = tags_list
+        
+        # Validate fields (create a mock file object for validation)
+        class MockFile:
+            def __init__(self):
+                self.filename = 'mock.pdf'
+        
+        is_valid, errors = DocumentValidator.validate_all(MockFile(), update_data)
+        
+        if not is_valid:
+            return jsonify({
+                'status': 'error',
+                'message': 'Validation failed',
+                'errors': errors
+            }), 400
+        
+        # Update document in database
+        result = db.documents.update_one(
+            {'_id': ObjectId(doc_id)},
+            {'$set': update_data}
+        )
+        
+        if result.modified_count > 0:
+            # Add new tags to tag list
+            if 'tags' in update_data:
+                for tag in update_data['tags']:
+                    data_fetcher.add_tag_to_list(tag)
+            
+            return jsonify({'status': 'success', 'message': 'Document updated successfully'})
+        else:
+            return jsonify({'status': 'error', 'message': 'No changes made'}), 400
+    
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+@app.route('/api/documents/<doc_id>', methods=['DELETE'])
+def delete_document(doc_id):
+    """Delete a document"""
+    try:
+        # Delete document from database
+        result = db.documents.delete_one({'_id': ObjectId(doc_id)})
+        
+        if result.deleted_count > 0:
+            # Also delete associated chunks
+            db.document_chunks.delete_many({'document_id': ObjectId(doc_id)})
+            
+            return jsonify({'status': 'success', 'message': 'Document deleted successfully'})
+        else:
+            return jsonify({'status': 'error', 'message': 'Document not found'}), 404
     
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500

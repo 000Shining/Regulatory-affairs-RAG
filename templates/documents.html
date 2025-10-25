@@ -12,239 +12,646 @@
             onclick="location.href='/upload'"
             class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 flex items-center space-x-2"
         >
-            <span>������</span>
+            <i class="fas fa-cloud-upload-alt"></i>
             <span>Upload Document</span>
         </button>
     </div>
 
     <!-- Filters -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <!-- Search -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Search by File Name -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
-                <input 
-                    type="text" 
-                    placeholder="Search documents..."
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    id="documentSearch"
-                >
+                <label class="block text-sm font-medium text-gray-700 mb-1">Search by File Name</label>
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        placeholder="Search documents..."
+                        class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        id="documentSearch"
+                    >
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                </div>
             </div>
             
-            <!-- File Type -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">File Type</label>
-                <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    <option value="">All Types</option>
-                    <option value="pdf">PDF</option>
-                    <option value="docx">Word</option>
-                    <option value="xlsx">Excel</option>
-                </select>
-            </div>
-            
-            <!-- Collection -->
+            <!-- Collection Filter -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Collection</label>
-                <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                <select 
+                    id="collectionFilter"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                >
                     <option value="">All Collections</option>
-                    <option value="fda">FDA</option>
-                    <option value="nmpa">NMPA</option>
-                    <option value="pmda">PMDA</option>
-                    <option value="anvisa">ANVISA</option>
-                </select>
-            </div>
-            
-            <!-- Last Updated -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Last Updated</label>
-                <select class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    <option value="">Any Time</option>
-                    <option value="today">Today</option>
-                    <option value="week">This Week</option>
-                    <option value="month">This Month</option>
                 </select>
             </div>
         </div>
     </div>
 
-    <!-- View Toggle -->
+    <!-- Document Count -->
     <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center space-x-4">
-            <button class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-sm font-medium">Grid View</button>
-            <button class="px-3 py-1 bg-gray-100 text-gray-800 rounded-lg text-sm font-medium hover:bg-gray-200">List View</button>
-        </div>
-        
         <div class="text-sm text-gray-500">
-            Showing <span class="font-medium">127</span> documents
+            Showing <span class="font-medium" id="documentCount">0</span> documents
         </div>
     </div>
 
-    <!-- Documents Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        <!-- Document Card 1 -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div class="p-4 border-b border-gray-200">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                        <span class="text-red-600 font-medium text-sm">PDF</span>
-                    </div>
-                    <div class="text-xs text-gray-500">2 days ago</div>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-1">FDA 510(k) Guidance 2025</h3>
-                <div class="flex items-center space-x-2">
-                    <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded">FDA 510(k)</span>
-                </div>
-            </div>
-            <div class="p-4">
-                <div class="flex items-center justify-between">
-                    <button 
-                        onclick="openDocumentViewer('FDA 510(k) Guidance 2025')"
-                        class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
-                    >
-                        Open
-                    </button>
-                    <button class="text-gray-500 hover:text-gray-700">
-                        <span>···</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Document Card 2 -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div class="p-4 border-b border-gray-200">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                        <span class="text-red-600 font-medium text-sm">PDF</span>
-                    </div>
-                    <div class="text-xs text-gray-500">1 week ago</div>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-1">ISO 13485:2016 Requirements</h3>
-                <div class="flex items-center space-x-2">
-                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">QMS Standards</span>
-                </div>
-            </div>
-            <div class="p-4">
-                <div class="flex items-center justify-between">
-                    <button 
-                        onclick="openDocumentViewer('ISO 13485:2016 Requirements')"
-                        class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
-                    >
-                        Open
-                    </button>
-                    <button class="text-gray-500 hover:text-gray-700">
-                        <span>···</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Document Card 3 -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div class="p-4 border-b border-gray-200">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                        <span class="text-red-600 font-medium text-sm">PDF</span>
-                    </div>
-                    <div class="text-xs text-gray-500">5 days ago</div>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-1">PMDA Pre-Market Approval</h3>
-                <div class="flex items-center space-x-2">
-                    <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">PMDA Approval</span>
-                </div>
-            </div>
-            <div class="p-4">
-                <div class="flex items-center justify-between">
-                    <button 
-                        onclick="openDocumentViewer('PMDA Pre-Market Approval')"
-                        class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
-                    >
-                        Open
-                    </button>
-                    <button class="text-gray-500 hover:text-gray-700">
-                        <span>···</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Document Card 4 -->
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-            <div class="p-4 border-b border-gray-200">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                        <span class="text-red-600 font-medium text-sm">PDF</span>
-                    </div>
-                    <div class="text-xs text-gray-500">3 days ago</div>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-1">NMPA Class II Registration</h3>
-                <div class="flex items-center space-x-2">
-                    <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded">NMPA Registration</span>
-                </div>
-            </div>
-            <div class="p-4">
-                <div class="flex items-center justify-between">
-                    <button 
-                        onclick="openDocumentViewer('NMPA Class II Registration')"
-                        class="text-indigo-600 hover:text-indigo-800 text-sm font-medium"
-                    >
-                        Open
-                    </button>
-                    <button class="text-gray-500 hover:text-gray-700">
-                        <span>···</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+    <!-- Documents List View -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        File Name
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Country/Region
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Regulation ID
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Issuing Authority
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Status
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Tags
+                    </th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="documentTableBody" class="bg-white divide-y divide-gray-200">
+                <!-- Documents will be loaded here -->
+            </tbody>
+        </table>
     </div>
 
-    <!-- Load More -->
-    <div class="flex justify-center mt-8">
-        <button class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
-            Load More Documents
-        </button>
+    <!-- Pagination -->
+    <div class="flex items-center justify-between mt-6">
+        <div class="text-sm text-gray-500">
+            Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+        </div>
+        <div class="flex space-x-2">
+            <button 
+                id="prevPage"
+                onclick="changePage(-1)"
+                class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled
+            >
+                <i class="fas fa-chevron-left"></i> Previous
+            </button>
+            <button 
+                id="nextPage"
+                onclick="changePage(1)"
+                class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                Next <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- View Document Modal -->
+<div id="viewModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-hidden">
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <h2 class="text-xl font-bold text-gray-900">Document Preview</h2>
+            <button onclick="closeViewModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <div id="documentPreview"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Document Modal -->
+<div id="editModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-hidden">
+        <div class="flex items-center justify-between p-6 border-b border-gray-200">
+            <h2 class="text-xl font-bold text-gray-900">Edit Document</h2>
+            <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+            <form id="editForm">
+                <input type="hidden" id="editDocId">
+                
+                <!-- File Name -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">File Name <span class="text-red-500">*</span></label>
+                    <input type="text" id="editFileName" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <!-- Country -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Country <span class="text-red-500">*</span></label>
+                        <select id="editCountry" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required></select>
+                    </div>
+                    
+                    <!-- Document Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Document Type <span class="text-red-500">*</span></label>
+                        <select id="editDocType" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                            <option value="pdf">PDF</option>
+                            <option value="doc">DOC</option>
+                            <option value="docx">DOCX</option>
+                            <option value="xlsx">XLSX</option>
+                            <option value="txt">TXT</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Regulation ID -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Regulation ID</label>
+                        <input type="text" id="editRegId" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    
+                    <!-- Issuing Authority -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Issuing Authority <span class="text-red-500">*</span></label>
+                        <input type="text" id="editAuthority" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                    </div>
+                    
+                    <!-- Collection -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Collection <span class="text-red-500">*</span></label>
+                        <select id="editCollection" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required></select>
+                    </div>
+                    
+                    <!-- Status -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status <span class="text-red-500">*</span></label>
+                        <select id="editStatus" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                            <option value="Effective">Effective</option>
+                            <option value="Draft">Draft</option>
+                            <option value="Expired">Expired</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Effective Date -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Effective Date <span class="text-red-500">*</span></label>
+                        <input type="text" id="editEffectiveDate" placeholder="yyyy/mm/dd" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                    </div>
+                    
+                    <!-- Version -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Version</label>
+                        <input type="text" id="editVersion" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                </div>
+                
+                <!-- Tags -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                    <input type="text" id="editTags" placeholder="Comma separated" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full mx-4">
+        <div class="p-6">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
+                <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Delete Document</h3>
+            <p class="text-sm text-gray-600 text-center mb-6">
+                Are you sure you want to delete this document? This action cannot be undone.
+            </p>
+            <div class="flex space-x-3">
+                <button 
+                    onclick="closeDeleteModal()" 
+                    class="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                >
+                    Cancel
+                </button>
+                <button 
+                    onclick="confirmDelete()" 
+                    class="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                >
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-function openDocumentViewer(docTitle) {
-    alert(`Opening document: ${docTitle}`);
-    // In production, this would open the document viewer
+let allDocuments = [];
+let filteredDocuments = [];
+let currentPage = 1;
+const documentsPerPage = 20;
+let documentToDelete = null;
+let allCountries = [];
+let allCollections = [];
+
+// Load data on page load
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadCountries();
+    await loadCollections();
+    await loadDocuments();
+    setupEventListeners();
+});
+
+// Load countries
+async function loadCountries() {
+    try {
+        const response = await fetch('/api/countries');
+        const data = await response.json();
+        if (data.status === 'success') {
+            allCountries = data.countries;
+        }
+    } catch (error) {
+        console.error('Error loading countries:', error);
+    }
 }
 
-// Search functionality
-document.getElementById('documentSearch').addEventListener('input', function(e) {
-    const query = this.value.trim();
-    // In production, this would filter the documents in real-time
-    // or trigger a search API call
-});
+// Load collections
+async function loadCollections() {
+    try {
+        const response = await fetch('/api/collections/list');
+        const data = await response.json();
+        if (data.status === 'success') {
+            allCollections = data.collections;
+            
+            // Populate collection filter
+            const filter = document.getElementById('collectionFilter');
+            data.collections.forEach(collection => {
+                const option = document.createElement('option');
+                option.value = collection.name;
+                option.textContent = collection.display_name || collection.name;
+                filter.appendChild(option);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading collections:', error);
+    }
+}
 
 // Load documents from API
 async function loadDocuments() {
-    const searchQuery = document.getElementById('documentSearch').value;
-    const collection = document.getElementById('collectionFilter').value;
-    const fileType = document.getElementById('fileTypeFilter').value;
-    
-    const params = new URLSearchParams();
-    if (searchQuery) params.append('search', searchQuery);
-    if (collection) params.append('collection', collection);
-    if (fileType) params.append('file_type', fileType);
-    
     try {
-        const response = await fetch(`/api/documents?${params}`);
+        const response = await fetch('/api/documents');
         const data = await response.json();
         
         if (data.status === 'success') {
-            populateDocumentsGrid(data.documents);
+            allDocuments = data.documents;
+            // Sort by update_time (most recent first)
+            allDocuments.sort((a, b) => {
+                const dateA = new Date(a.update_time || a.upload_time);
+                const dateB = new Date(b.update_time || b.upload_time);
+                return dateB - dateA;
+            });
+            applyFilters();
         }
     } catch (error) {
         console.error('Error loading documents:', error);
     }
 }
 
-// Load documents on page load
-document.addEventListener('DOMContentLoaded', loadDocuments);
+// Apply filters
+function applyFilters() {
+    const searchQuery = document.getElementById('documentSearch').value.toLowerCase();
+    const collectionFilter = document.getElementById('collectionFilter').value;
+    
+    filteredDocuments = allDocuments.filter(doc => {
+        const matchesSearch = !searchQuery || (doc.file_name && doc.file_name.toLowerCase().includes(searchQuery));
+        const matchesCollection = !collectionFilter || doc.collection === collectionFilter;
+        return matchesSearch && matchesCollection;
+    });
+    
+    currentPage = 1;
+    renderDocuments();
+}
+
+// Render documents table
+function renderDocuments() {
+    const tbody = document.getElementById('documentTableBody');
+    tbody.innerHTML = '';
+    
+    // Calculate pagination
+    const totalPages = Math.ceil(filteredDocuments.length / documentsPerPage);
+    const startIdx = (currentPage - 1) * documentsPerPage;
+    const endIdx = Math.min(startIdx + documentsPerPage, filteredDocuments.length);
+    const pageDocuments = filteredDocuments.slice(startIdx, endIdx);
+    
+    // Update UI
+    document.getElementById('documentCount').textContent = filteredDocuments.length;
+    document.getElementById('currentPage').textContent = currentPage;
+    document.getElementById('totalPages').textContent = totalPages || 1;
+    
+    // Enable/disable pagination buttons
+    document.getElementById('prevPage').disabled = currentPage === 1;
+    document.getElementById('nextPage').disabled = currentPage >= totalPages;
+    
+    // Render rows
+    pageDocuments.forEach(doc => {
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-gray-50';
+        
+        // Status badge colors
+        const statusColors = {
+            'Effective': 'bg-green-100 text-green-800',
+            'Draft': 'bg-yellow-100 text-yellow-800',
+            'Expired': 'bg-red-100 text-red-800'
+        };
+        
+        row.innerHTML = `
+            <td class="px-6 py-4 whitespace-nowrap">
+                <button onclick="viewDocument('${doc._id}')" class="text-indigo-600 hover:text-indigo-800 font-medium">
+                    <i class="fas fa-file-alt mr-2"></i>${doc.file_name || doc.filename || 'Untitled'}
+                </button>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                ${doc.country || '-'}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                ${doc.regulation_id || '-'}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                ${doc.issuing_authority || '-'}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${statusColors[doc.status] || 'bg-gray-100 text-gray-800'}">
+                    ${doc.status || 'Unknown'}
+                </span>
+            </td>
+            <td class="px-6 py-4">
+                <div class="flex flex-wrap gap-1">
+                    ${doc.tags && doc.tags.length > 0 ? doc.tags.map((tag, idx) => {
+                        const colors = ['bg-blue-100 text-blue-700', 'bg-green-100 text-green-700', 'bg-purple-100 text-purple-700'];
+                        return `<span class="px-2 py-1 text-xs rounded-full ${colors[idx % colors.length]}">${tag}</span>`;
+                    }).join('') : '<span class="text-sm text-gray-400">No tags</span>'}
+                </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <button onclick="viewDocument('${doc._id}')" class="text-indigo-600 hover:text-indigo-900 mr-3" title="View">
+                    <i class="fas fa-eye"></i>
+                </button>
+                <button onclick="editDocument('${doc._id}')" class="text-green-600 hover:text-green-900 mr-3" title="Edit">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button onclick="deleteDocument('${doc._id}')" class="text-red-600 hover:text-red-900" title="Delete">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        
+        tbody.appendChild(row);
+    });
+    
+    // Show empty state if no documents
+    if (pageDocuments.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                    <i class="fas fa-folder-open text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium">No documents found</p>
+                    <p class="text-sm">Try adjusting your search or filters</p>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// Pagination
+function changePage(delta) {
+    const totalPages = Math.ceil(filteredDocuments.length / documentsPerPage);
+    const newPage = currentPage + delta;
+    
+    if (newPage >= 1 && newPage <= totalPages) {
+        currentPage = newPage;
+        renderDocuments();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
+
+// View document
+async function viewDocument(docId) {
+    try {
+        const response = await fetch(`/api/documents/${docId}`);
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            const doc = data.document;
+            const preview = document.getElementById('documentPreview');
+            
+            preview.innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">File Name</label>
+                        <p class="text-lg font-semibold">${doc.file_name || doc.filename}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Country</label>
+                            <p>${doc.country}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Document Type</label>
+                            <p>${doc.document_type}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Regulation ID</label>
+                            <p>${doc.regulation_id || '-'}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Issuing Authority</label>
+                            <p>${doc.issuing_authority}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Collection</label>
+                            <p>${doc.collection}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Status</label>
+                            <p><span class="px-2 py-1 rounded-full text-sm ${doc.status === 'Effective' ? 'bg-green-100 text-green-800' : doc.status === 'Draft' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">${doc.status}</span></p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Effective Date</label>
+                            <p>${doc.effective_date ? new Date(doc.effective_date).toLocaleDateString() : '-'}</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">Version</label>
+                            <p>${doc.version || '-'}</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-sm font-medium text-gray-500">Tags</label>
+                        <div class="flex flex-wrap gap-2 mt-1">
+                            ${doc.tags && doc.tags.length > 0 ? doc.tags.map(tag => `<span class="px-2 py-1 bg-blue-100 text-blue-700 text-sm rounded-full">${tag}</span>`).join('') : '<span class="text-gray-400">No tags</span>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('viewModal').classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error('Error viewing document:', error);
+        alert('Failed to load document details');
+    }
+}
+
+function closeViewModal() {
+    document.getElementById('viewModal').classList.add('hidden');
+}
+
+// Edit document
+async function editDocument(docId) {
+    try {
+        const response = await fetch(`/api/documents/${docId}`);
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            const doc = data.document;
+            
+            // Populate form
+            document.getElementById('editDocId').value = doc._id;
+            document.getElementById('editFileName').value = doc.file_name || doc.filename;
+            document.getElementById('editRegId').value = doc.regulation_id || '';
+            document.getElementById('editAuthority').value = doc.issuing_authority || '';
+            document.getElementById('editDocType').value = doc.document_type || '';
+            document.getElementById('editStatus').value = doc.status || '';
+            document.getElementById('editEffectiveDate').value = doc.effective_date ? doc.effective_date.substring(0, 10).replace(/-/g, '/') : '';
+            document.getElementById('editVersion').value = doc.version || '';
+            document.getElementById('editTags').value = doc.tags ? doc.tags.join(', ') : '';
+            
+            // Populate country dropdown
+            const countrySelect = document.getElementById('editCountry');
+            countrySelect.innerHTML = '';
+            allCountries.forEach(country => {
+                const option = document.createElement('option');
+                option.value = country.name;
+                option.textContent = country.name;
+                if (country.name === doc.country) option.selected = true;
+                countrySelect.appendChild(option);
+            });
+            
+            // Populate collection dropdown
+            const collectionSelect = document.getElementById('editCollection');
+            collectionSelect.innerHTML = '';
+            allCollections.forEach(collection => {
+                const option = document.createElement('option');
+                option.value = collection.name;
+                option.textContent = collection.display_name || collection.name;
+                if (collection.name === doc.collection) option.selected = true;
+                collectionSelect.appendChild(option);
+            });
+            
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error('Error loading document:', error);
+        alert('Failed to load document details');
+    }
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').classList.add('hidden');
+}
+
+// Handle edit form submission
+document.getElementById('editForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const docId = document.getElementById('editDocId').value;
+    const updateData = {
+        file_name: document.getElementById('editFileName').value,
+        country: document.getElementById('editCountry').value,
+        document_type: document.getElementById('editDocType').value,
+        regulation_id: document.getElementById('editRegId').value,
+        issuing_authority: document.getElementById('editAuthority').value,
+        collection: document.getElementById('editCollection').value,
+        status: document.getElementById('editStatus').value,
+        effective_date: document.getElementById('editEffectiveDate').value,
+        version: document.getElementById('editVersion').value,
+        tags: document.getElementById('editTags').value
+    };
+    
+    try {
+        const response = await fetch(`/api/documents/${docId}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(updateData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            closeEditModal();
+            await loadDocuments();
+            alert('Document updated successfully');
+        } else {
+            alert(data.message || 'Failed to update document');
+        }
+    } catch (error) {
+        console.error('Error updating document:', error);
+        alert('Failed to update document');
+    }
+});
+
+// Delete document
+function deleteDocument(docId) {
+    documentToDelete = docId;
+    document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.add('hidden');
+    documentToDelete = null;
+}
+
+async function confirmDelete() {
+    if (!documentToDelete) return;
+    
+    try {
+        const response = await fetch(`/api/documents/${documentToDelete}`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            closeDeleteModal();
+            await loadDocuments();
+            alert('Document deleted successfully');
+        } else {
+            alert(data.message || 'Failed to delete document');
+        }
+    } catch (error) {
+        console.error('Error deleting document:', error);
+        alert('Failed to delete document');
+    }
+}
+
+// Setup event listeners
+function setupEventListeners() {
+    document.getElementById('documentSearch').addEventListener('input', applyFilters);
+    document.getElementById('collectionFilter').addEventListener('change', applyFilters);
+}
 </script>
 {% endblock %}
