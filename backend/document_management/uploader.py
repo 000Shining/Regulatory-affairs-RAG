@@ -127,6 +127,84 @@ class DocumentUploader:
                     print(f"Error processing DOCX image: {e}")
         
         return content
+
+    def _sanitize_filename(self, filename):
+        """确保文件名符合要求：仅限数字、字母、.、_、-，最大128字符"""
+        import re
+        if not filename:
+            return ""
+        # 移除非允许字符（但保留扩展名中的点）
+        sanitized = re.sub(r'[^A-Za-z0-9._-]', '', filename)
+        # 限制长度
+        if len(sanitized) > 128:
+            sanitized = sanitized[:128]
+        return sanitized
+
+    def _parse_date(self, date_str):
+        """解析日期字符串"""
+        if not date_str:
+            return None
+        try:
+            if '/' in date_str:
+                return datetime.strptime(date_str, '%Y/%m/%d')
+            else:
+                return datetime.strptime(date_str, '%Y-%m-%d')
+        except ValueError:
+            print(f"Warning: Invalid date format: {date_str}")
+            return None
+
+    def _validate_and_process_tags(self, tags_input):
+        """验证和处理标签"""
+        tags = []
+        if not tags_input:
+            return tags
+            
+        # 处理标签输入
+        if isinstance(tags_input, str):
+            tag_list = [tag.strip() for tag in tags_input.split(',') if tag.strip()]
+        elif isinstance(tags_input, list):
+            tag_list = tags_input
+        else:
+            return tags
+        
+        # 验证每个标签
+        for tag in tag_list:
+            if len(tag) > 32:
+                print(f"Tag too long: {tag}")
+                continue
+                
+            # 验证标签格式：仅限数字和字母
+            import re
+            if not re.match(r'^[A-Za-z0-9]+$', tag):
+                print(f"Invalid tag format: {tag}")
+                continue
+                
+            tags.append(tag)
+            
+            # 添加到标签列表（如果不存在）
+            self._add_tag_to_list(tag)
+        
+        return tags[:8]  # 最多8个标签
+
+    def _add_tag_to_list(self, tag):
+        """添加标签到全局标签列表"""
+        try:
+            # 检查标签是否已存在
+            existing_tag = self.db.tags.find_one({'name': tag})
+            if not existing_tag:
+                self.db.tags.insert_one({
+                    'name': tag,
+                    'usage_count': 1,
+                    'created_at': datetime.now()
+                })
+            else:
+                # 更新使用计数
+                self.db.tags.update_one(
+                    {'name': tag},
+                    {'$inc': {'usage_count': 1}}
+                )
+        except Exception as e:
+            print(f"Error adding tag to list: {e}")
     
     def upload_document(self, file, metadata):
         """Main upload function"""
@@ -134,53 +212,74 @@ class DocumentUploader:
             if not self.allowed_file(file.filename):
                 return {'status': 'error', 'message': 'File type not allowed'}
             
-            # Generate unique filename
-            original_filename = secure_filename(file.filename)
-            file_extension = original_filename.rsplit('.', 1)[1].lower()
-            unique_filename = f"{uuid.uuid4().hex}.{file_extension}"
+            # 使用用户提供的文件名（包含扩展名）
+            user_file_name = metadata.get('file_name', '').strip()
+            if user_file_name:
+                # 用户输入的文件名可能包含扩展名，我们保留它
+                file_name_with_ext = self._sanitize_filename(user_file_name)
+            else:
+                # 使用原始文件名
+                file_name_with_ext = secure_filename(file.filename)
+                file_name_with_ext = self._sanitize_filename(file_name_with_ext)
             
-            # Save file
-            upload_path = os.path.join(self.config.UPLOAD_FOLDER, unique_filename)
+            # 如果文件名为空，使用UUID作为后备
+            if not file_name_with_ext:
+                file_extension = file.filename.rsplit('.', 1)[1].lower()
+                file_name_with_ext = f"{uuid.uuid4().hex}.{file_extension}"
+            
+            # 确保文件名有正确的扩展名
+            original_extension = file.filename.rsplit('.', 1)[1].lower()
+            if not file_name_with_ext.endswith(f'.{original_extension}'):
+                file_name_with_ext = f"{file_name_with_ext}.{original_extension}"
+            
+            # Save file to UPLOAD_FOLDER
+            upload_path = os.path.join(self.config.UPLOAD_FOLDER, file_name_with_ext)
             file.save(upload_path)
             
             # Also copy to PDF folder for web access (if PDF)
-            if file_extension == 'pdf':
-                pdf_path = os.path.join(self.config.PDF_FOLDER, unique_filename)
+            if original_extension == 'pdf':
+                pdf_path = os.path.join(self.config.PDF_FOLDER, file_name_with_ext)
                 shutil.copy(upload_path, pdf_path)
             
             # Extract content based on file type
-            if file_extension == 'pdf':
+            if original_extension == 'pdf':
                 content = self.extract_pdf_content(upload_path)
-            else:
+            elif original_extension in ['docx', 'doc']:
                 content = self.extract_docx_content(upload_path)
+            else:
+                # 对于其他文件类型（txt, xlsx等），只提取基本信息
+                content = {
+                    'text': 'Content extraction not supported for this file type',
+                    'images': [],
+                    'page_count': 1
+                }
+                # 对于txt文件，尝试读取内容
+                if original_extension == 'txt':
+                    try:
+                        with open(upload_path, 'r', encoding='utf-8') as f:
+                            content['text'] = f.read()
+                    except:
+                        content['text'] = 'Could not read text content'
             
             # Detect language
             detected_language = self.detect_language(content['text'])
             
             # Handle effective_date conversion safely
-            effective_date = None
-            if metadata.get('effective_date'):
-                try:
-                    effective_date = datetime.strptime(metadata.get('effective_date'), '%Y-%m-%d')
-                except ValueError:
-                    print(f"Warning: Invalid effective_date format: {metadata.get('effective_date')}")
+            effective_date = self._parse_date(metadata.get('effective_date'))
             
-            # Handle tags conversion
-            tags = []
-            if metadata.get('tags'):
-                if isinstance(metadata['tags'], str):
-                    tags = [tag.strip() for tag in metadata['tags'].split(',') if tag.strip()]
-                elif isinstance(metadata['tags'], list):
-                    tags = metadata['tags']
+            # Handle tags with validation
+            tags = self._validate_and_process_tags(metadata.get('tags'))
             
             # Prepare document data
             document_data = {
-                'filename': unique_filename,
-                'original_name': original_filename,
+                'filename': file_name_with_ext,
+                'file_name': file_name_with_ext,  # 用户输入的文件名（包含扩展名）
+                'original_name': file.filename,
                 'file_path': upload_path,
                 'file_size': os.path.getsize(upload_path),
-                'file_format': file_extension,
+                'file_format': original_extension,
                 'upload_time': datetime.now(),
+                'update_time': datetime.now(),  # 新增：更新时间
                 'country': metadata.get('country'),
                 'document_type': metadata.get('document_type'),
                 'regulation_id': metadata.get('regulation_id'),
@@ -195,7 +294,8 @@ class DocumentUploader:
                 'last_updated': datetime.now(),
                 'collection': metadata.get('collection'),
                 'tags': tags,
-                'display_name': metadata.get('display_name', original_filename)  # 显示名称
+                'display_name': metadata.get('display_name', file.filename),
+                'status': metadata.get('status', 'Draft')  # 新增：状态字段
             }
             
             # Insert into database
@@ -208,9 +308,11 @@ class DocumentUploader:
             return {
                 'status': 'success',
                 'doc_id': str(result.inserted_id),
-                'filename': unique_filename,
+                'filename': file_name_with_ext,
+                'file_name': file_name_with_ext,
                 'language': detected_language,
-                'collection': metadata.get('collection')
+                'collection': metadata.get('collection'),
+                'status': metadata.get('status', 'Draft')
             }
             
         except Exception as e:

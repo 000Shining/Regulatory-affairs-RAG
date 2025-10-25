@@ -75,7 +75,7 @@ def upload_document():
         if file.filename == '':
             return jsonify({'status': 'error', 'message': 'No file selected'}), 400
         
-        # Prepare metadata
+        # Prepare metadata - 确保获取所有字段
         metadata = {
             'country': request.form.get('country', '').strip(),
             'document_type': request.form.get('document_type', '').strip(),
@@ -85,10 +85,12 @@ def upload_document():
             'version': request.form.get('version', '').strip(),
             'collection': request.form.get('collection', '').strip(),
             'tags': request.form.get('tags', '').strip(),
-            'file_name': request.form.get('file_name', '').strip(),
-            'status': request.form.get('status', '').strip(),
-            'display_name': request.form.get('display_name', file.filename).strip(),
-            'update_time': datetime.now()  # Automatically capture current time
+            'file_name': request.form.get('file_name', '').strip(),  # 使用用户输入的文件名
+            'status': request.form.get('status', '').strip(),  # 确保获取status字段
+            'display_name': request.form.get('file_name', file.filename).strip(),  # 使用用户输入的文件名作为display_name
+            'update_time': datetime.now(),
+            'upload_time': datetime.now(),
+            'filename': file.filename  # 保留原始文件名
         }
         
         # Parse tags
@@ -98,7 +100,7 @@ def upload_document():
         else:
             metadata['tags'] = []
         
-        # Validate all fields
+        # 验证所有字段
         is_valid, errors = DocumentValidator.validate_all(file, metadata)
         
         if not is_valid:
@@ -108,7 +110,7 @@ def upload_document():
                 'errors': errors
             }), 400
         
-        # Additional file size check
+        # 额外的文件大小检查
         file.seek(0, os.SEEK_END)
         file_size = file.tell()
         file.seek(0)
@@ -117,15 +119,15 @@ def upload_document():
         if not is_valid:
             return jsonify({'status': 'error', 'message': error}), 400
         
-        # Upload document
+        # 上传文档
         result = uploader.upload_document(file, metadata)
         
         if result['status'] == 'success':
-            # Add new tags to tag list
+            # 添加新标签到标签列表
             for tag in metadata['tags']:
                 data_fetcher.add_tag_to_list(tag)
             
-            # Process embeddings in background
+            # 在后台处理嵌入
             doc_id = ObjectId(result['doc_id'])
             embedding_processor.process_document(doc_id)
         
@@ -136,17 +138,25 @@ def upload_document():
             'status': 'error',
             'message': f'Upload failed: {str(e)}'
         }), 500
+    
+    except Exception as e:
+        return jsonify({
+            'status': 'error',
+            'message': f'Upload failed: {str(e)}'
+        }), 500
 
 @app.route('/api/documents', methods=['GET'])
 def list_documents():
-    """Get list of all documents"""
+    """Get list of all documents with pagination and filtering"""
     try:
         # Get filter parameters
         country = request.args.get('country')
         doc_type = request.args.get('document_type')
-        language = request.args.get('language')
-        collection = request.args.get('collection') 
-        search = request.args.get('search')  
+        collection = request.args.get('collection')
+        status = request.args.get('status')
+        search = request.args.get('search')
+        page = int(request.args.get('page', 1))
+        limit = int(request.args.get('limit', 20))
         
         # Build query
         query = {}
@@ -154,25 +164,42 @@ def list_documents():
             query['country'] = country
         if doc_type:
             query['document_type'] = doc_type
-        if language:
-            query['language'] = language
         if collection:
             query['collection'] = collection
+        if status:
+            query['status'] = status
         if search:
-            query['$text'] = {'$search': search}
+            query['file_name'] = {'$regex': search, '$options': 'i'}
         
-        # Get documents
-        documents = list(db.documents.find(query).sort('upload_time', -1))
+        # Calculate pagination
+        skip = (page - 1) * limit
+        
+        # Get total count
+        total = db.documents.count_documents(query)
+        
+        # Get documents with pagination and sorting by update_time (newest first)
+        documents = list(db.documents.find(query)
+                         .sort('update_time', -1)
+                         .skip(skip)
+                         .limit(limit))
         
         # Convert ObjectId to string and format dates
         for doc in documents:
             doc['_id'] = str(doc['_id'])
             if 'upload_time' in doc:
                 doc['upload_time'] = doc['upload_time'].isoformat()
+            if 'update_time' in doc:
+                doc['update_time'] = doc['update_time'].isoformat()
             if 'effective_date' in doc and doc['effective_date']:
                 doc['effective_date'] = doc['effective_date'].isoformat()
         
-        return jsonify({'status': 'success', 'documents': documents})
+        return jsonify({
+            'status': 'success', 
+            'documents': documents,
+            'total': total,
+            'page': page,
+            'limit': limit
+        })
     
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500

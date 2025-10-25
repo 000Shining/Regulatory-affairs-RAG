@@ -18,8 +18,9 @@ class DatabaseInitializer:
         documents.create_index([('file_name', ASCENDING)])  # Index for new file_name field
         documents.create_index([('country', ASCENDING)])
         documents.create_index([('document_type', ASCENDING)])
-        documents.create_index([('language', ASCENDING)])
+        documents.create_index([('language', ASCENDING)])  # Keep for potential future use
         documents.create_index([('regulation_id', ASCENDING)])
+        documents.create_index([('issuing_authority', ASCENDING)])  # Index for issuing authority
         documents.create_index([('collection', ASCENDING)])
         documents.create_index([('tags', ASCENDING)])  # Index for tags array
         documents.create_index([('status', ASCENDING)])  # Index for status field

@@ -45,34 +45,34 @@
                     <div id="fileInfo" class="hidden">
                         <div class="flex items-center justify-center space-x-2 mb-2">
                             <i class="fas fa-check-circle text-green-600 text-xl"></i>
-                            <span class="font-medium text-gray-900" id="fileNameDisplay"></span>
+                            <span class="font-medium text-gray-900" id="fileName"></span>
                         </div>
                         <button 
                             type="button" 
                             onclick="clearFile()"
                             class="text-sm text-red-600 hover:text-red-800"
                         >
-                            <i class="fas fa-times"></i> Remove file
+                            Remove file
                         </button>
                     </div>
                 </div>
                 <p id="fileError" class="hidden mt-2 text-sm text-red-600"></p>
             </div>
 
-            <!-- File Name (Editable) -->
+            <!-- File Name Field -->
             <div class="mb-6">
                 <label class="block text-sm font-medium text-gray-700 mb-2">File Name <span class="text-red-500">*</span></label>
                 <input 
                     type="text" 
                     name="file_name"
-                    id="fileName"
-                    placeholder="Enter file name"
+                    id="fileNameInput"
+                    placeholder="Enter file name (letters, numbers, ., _, - only)"
                     maxlength="64"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                     required
                 >
-                <p class="mt-1 text-xs text-gray-500">Only letters, numbers, dots (.), underscores (_), and hyphens (-) allowed. Max 64 characters.</p>
                 <p id="fileNameError" class="hidden mt-2 text-sm text-red-600"></p>
+                <p class="mt-1 text-sm text-gray-500">Only letters, numbers, dots (.), underscores (_), and hyphens (-) are allowed. Max 64 characters.</p>
             </div>
 
             <!-- Metadata Fields -->
@@ -158,62 +158,29 @@
                     <label class="block text-sm font-medium text-gray-700 mb-2">Status <span class="text-red-500">*</span></label>
                     <select 
                         name="status"
-                        id="status"
+                        id="statusSelect"
                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                         required
                     >
                         <option value="">Select Status</option>
-                        <option value="Effective">Effective</option>
                         <option value="Draft">Draft</option>
+                        <option value="Effective">Effective</option>
                         <option value="Expired">Expired</option>
                     </select>
                     <p id="statusError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
-                <!-- Tags -->
-                <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
-                    <div class="relative">
-                        <input 
-                            type="text" 
-                            id="tagInput"
-                            placeholder="Type and press Enter to add tags"
-                            maxlength="32"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                            autocomplete="off"
-                        >
-                        <input type="hidden" name="tags" id="tagsHidden">
-                        <!-- Tag Suggestions Dropdown -->
-                        <div id="tagSuggestions" class="hidden absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
-                        </div>
-                    </div>
-                    <p id="tagsError" class="hidden mt-2 text-sm text-red-600"></p>
-                    <!-- Tag Display -->
-                    <div id="tagContainer" class="mt-2 flex flex-wrap gap-2"></div>
-                </div>
-
-                <!-- Effective Date with Calendar -->
+                <!-- Effective Date -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Effective Date <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <input 
-                            type="text" 
-                            name="effective_date"
-                            id="effectiveDate"
-                            placeholder="yyyy/mm/dd"
-                            maxlength="10"
-                            class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                            required
-                        >
-                        <button 
-                            type="button" 
-                            id="calendarButton"
-                            class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                        >
-                            <i class="fas fa-calendar-alt"></i>
-                        </button>
-                        <input type="date" id="datePicker" class="hidden">
-                    </div>
+                    <input 
+                        type="text" 
+                        name="effective_date"
+                        id="effectiveDate"
+                        placeholder="yyyy/mm/dd"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        required
+                    >
                     <p id="effectiveDateError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
@@ -230,6 +197,29 @@
                     >
                     <p id="versionError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
+            </div>
+
+            <!-- Tags Section -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="tagInput"
+                        placeholder="Type and press Enter to add tags"
+                        maxlength="32"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        autocomplete="off"
+                    >
+                    <input type="hidden" name="tags" id="tagsHidden">
+                    <!-- Tag Suggestions Dropdown -->
+                    <div id="tagSuggestions" class="hidden absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                    </div>
+                </div>
+                <p id="tagsError" class="hidden mt-2 text-sm text-red-600"></p>
+                <!-- Tag Display -->
+                <div id="tagContainer" class="mt-2 flex flex-wrap gap-2"></div>
+                <p class="mt-1 text-sm text-gray-500">Press Enter to add tags. Maximum 8 tags allowed.</p>
             </div>
 
             <!-- Submit Button -->
@@ -285,40 +275,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadCountries();
     await loadCollections();
     await loadTags();
-    setupDatePicker();
+    
+    // Auto-fill file name when file is selected
+    setupFileNameAutoFill();
 });
 
-// Setup date picker
-function setupDatePicker() {
-    const datePicker = document.getElementById('datePicker');
-    const effectiveDate = document.getElementById('effectiveDate');
-    const calendarButton = document.getElementById('calendarButton');
+// Setup file name auto-fill
+function setupFileNameAutoFill() {
+    const fileInput = document.getElementById('fileInput');
+    const fileNameInput = document.getElementById('fileNameInput');
     
-    calendarButton.addEventListener('click', () => {
-        datePicker.showPicker();
-    });
-    
-    datePicker.addEventListener('change', function() {
-        if (this.value) {
-            // Convert from yyyy-mm-dd to yyyy/mm/dd
-            const date = this.value.replace(/-/g, '/');
-            effectiveDate.value = date;
-            hideError('effectiveDateError');
-            effectiveDate.classList.remove('border-red-500');
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            const file = e.target.files[0];
+            const originalName = file.name;
+            // Remove extension and set as default file name
+            const baseName = originalName.replace(/\.[^/.]+$/, "");
+            fileNameInput.value = baseName;
+            
+            // Trigger validation
+            validateFileName(fileNameInput.value);
         }
-    });
-    
-    // Manual date input validation
-    effectiveDate.addEventListener('input', function() {
-        // Auto-format as user types
-        let value = this.value.replace(/[^0-9]/g, '');
-        if (value.length >= 4) {
-            value = value.substring(0, 4) + '/' + value.substring(4);
-        }
-        if (value.length >= 7) {
-            value = value.substring(0, 7) + '/' + value.substring(7, 9);
-        }
-        this.value = value.substring(0, 10);
     });
 }
 
@@ -379,8 +356,7 @@ async function loadTags() {
 const fileInput = document.getElementById('fileInput');
 const uploadArea = document.getElementById('uploadArea');
 const fileInfo = document.getElementById('fileInfo');
-const fileNameDisplay = document.getElementById('fileNameDisplay');
-const fileNameInput = document.getElementById('fileName');
+const fileName = document.getElementById('fileName');
 
 uploadArea.addEventListener('click', () => fileInput.click());
 uploadArea.addEventListener('dragover', (e) => {
@@ -426,36 +402,56 @@ function handleFileSelect(file) {
         return;
     }
     
-    // Auto-populate file name (without extension)
-    const fileNameWithoutExt = file.name.substring(0, file.name.lastIndexOf('.'));
-    fileNameInput.value = fileNameWithoutExt;
-    
-    fileNameDisplay.textContent = file.name;
+    fileName.textContent = file.name;
     uploadArea.classList.add('hidden');
     fileInfo.classList.remove('hidden');
+    
+    // Auto-fill file name
+    const baseName = file.name.replace(/\.[^/.]+$/, "");
+    document.getElementById('fileNameInput').value = baseName;
+    validateFileName(baseName);
 }
 
 function clearFile() {
     fileInput.value = '';
-    fileNameInput.value = '';
     uploadArea.classList.remove('hidden');
     fileInfo.classList.add('hidden');
     hideError('fileError');
+    document.getElementById('fileNameInput').value = '';
 }
 
 // File name validation
-document.getElementById('fileName').addEventListener('blur', async function() {
-    const value = this.value.trim();
-    if (value) {
-        const isValid = await validateField('file_name', value);
-        if (!isValid) {
-            showError('fileNameError', 'File name can only contain letters, numbers, dots (.), underscores (_), and hyphens (-)');
-            this.classList.add('border-red-500');
-        } else {
-            hideError('fileNameError');
-            this.classList.remove('border-red-500');
-        }
+function validateFileName(fileName) {
+    const fileNameInput = document.getElementById('fileNameInput');
+    const fileNameError = document.getElementById('fileNameError');
+    
+    if (!fileName) {
+        showError('fileNameError', 'File Name is required');
+        fileNameInput.classList.add('border-red-500');
+        return false;
     }
+    
+    if (fileName.length > 128) {
+        showError('fileNameError', 'File Name cannot exceed 128 characters');
+        fileNameInput.classList.add('border-red-500');
+        return false;
+    }
+    
+    const fileNamePattern = /^[A-Za-z0-9._-]+$/;
+    if (!fileNamePattern.test(fileName)) {
+        showError('fileNameError', 'File Name can only contain letters, numbers, dots (.), underscores (_), and hyphens (-)');
+        fileNameInput.classList.add('border-red-500');
+        return false;
+    }
+    
+    hideError('fileNameError');
+    fileNameInput.classList.remove('border-red-500');
+    return true;
+}
+
+// Real-time file name validation
+document.getElementById('fileNameInput').addEventListener('input', function() {
+    validateFileName(this.value);
 });
 
 // Tag handling
@@ -659,6 +655,18 @@ document.getElementById('effectiveDate').addEventListener('blur', async function
     }
 });
 
+// Status validation
+document.getElementById('statusSelect').addEventListener('change', function() {
+    const value = this.value;
+    if (!value) {
+        showError('statusError', 'Status is required');
+        this.classList.add('border-red-500');
+    } else {
+        hideError('statusError');
+        this.classList.remove('border-red-500');
+    }
+});
+
 // Error handling functions
 function showError(elementId, message) {
     const errorEl = document.getElementById(elementId);
@@ -701,9 +709,15 @@ const MAX_RETRIES = 3;
 document.getElementById('uploadForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     
+    // Validate file name
+    const fileNameValue = document.getElementById('fileNameInput').value.trim();
+    if (!validateFileName(fileNameValue)) {
+        return;
+    }
+    
     // Clear previous errors
     hideErrorSummary();
-    ['fileError', 'fileNameError', 'countryError', 'documentTypeError', 'collectionError', 'issuingAuthorityError', 'statusError', 'effectiveDateError'].forEach(hideError);
+    ['fileError', 'countryError', 'documentTypeError', 'collectionError', 'issuingAuthorityError', 'statusError', 'effectiveDateError'].forEach(hideError);
     
     const formData = new FormData(e.target);
     const submitButton = document.getElementById('submitButton');
