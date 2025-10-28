@@ -2,119 +2,70 @@
 
 {% block content %}
 <div class="flex h-[calc(100vh-140px)]">
-    <!-- Chat Sidebar -->
     <div class="w-80 bg-white border-r border-gray-200 flex flex-col">
         <div class="p-4 border-b border-gray-200">
             <button 
                 onclick="startNewChat()"
                 class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg hover:bg-indigo-700 flex items-center justify-center space-x-2"
             >
-                <span>+</span>
-                <span>New chat</span>
+                <i class="fas fa-plus"></i>
+                <span>New Chat</span>
             </button>
         </div>
         
         <div class="flex-1 overflow-y-auto p-4">
-            <div class="space-y-2">
-                <!-- Chat history would be populated here -->
-                <div class="p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
-                    <div class="font-medium text-gray-900 truncate">Biocompatibility requirements...</div>
-                    <div class="text-sm text-gray-500">2 hours ago</div>
-                </div>
-                <div class="p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
-                    <div class="font-medium text-gray-900 truncate">510(k) submission timeline</div>
-                    <div class="text-sm text-gray-500">Yesterday</div>
-                </div>
-                <div class="p-3 rounded-lg hover:bg-gray-100 cursor-pointer">
-                    <div class="font-medium text-gray-900 truncate">NMPA registration docs</div>
-                    <div class="text-sm text-gray-500">3 days ago</div>
-                </div>
+            <div class="space-y-2" id="chatHistory">
+                <p class="text-sm text-gray-500 text-center py-4">No chat history</p>
             </div>
         </div>
     </div>
 
-    <!-- Main Chat Area -->
     <div class="flex-1 flex flex-col">
-        <!-- Source Filter Chips -->
         <div class="border-b border-gray-200 p-4">
             <div class="flex items-center space-x-2">
-                <span class="text-sm text-gray-600">Sources:</span>
-                <div class="flex flex-wrap gap-2">
-                    <button class="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium">All Docs</button>
-                    <button class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium hover:bg-gray-200">FDA</button>
-                    <button class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium hover:bg-gray-200">NMPA</button>
-                    <button class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium hover:bg-gray-200">PMDA</button>
-                    <button class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium hover:bg-gray-200">ANVISA</button>
+                <span class="text-sm text-gray-600">Filter by Collection:</span>
+                <div class="flex flex-wrap gap-2" id="collectionFilters">
+                    <button onclick="setCollectionFilter(null)" class="collection-filter px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium">
+                        All Documents
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Messages Area -->
         <div class="flex-1 overflow-y-auto p-6 space-y-6" id="messagesContainer">
-            <!-- Example message -->
-            <div class="max-w-3xl">
-                <div class="flex items-start space-x-3">
-                    <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
-                        <span class="text-sm font-medium">U</span>
-                    </div>
-                    <div class="bg-white border border-gray-200 rounded-lg p-4 flex-1">
-                        <p class="text-gray-900">What are the biocompatibility testing requirements for Class II devices?</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="max-w-3xl ml-11">
-                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <p class="text-gray-900 mb-3">
-                        Class II medical devices require biocompatibility testing according to ISO 10993 series. The specific tests depend on the nature and duration of body contact. For devices with limited contact (&lt;24 hours), cytotoxicity, sensitization, and irritation tests are typically required.
-                    </p>
-                    
-                    <div class="flex items-center space-x-2 mb-3">
-                        <span class="citation-chip" onclick="openDocumentViewer('ISO 10993-1:2018', 24)">[1] ISO 10993-1:2018 p.24</span>
-                        <span class="citation-chip" onclick="openDocumentViewer('FDA Biocompatibility Guidance', 15)">[2] FDA Biocompatibility Guidance p.15</span>
-                    </div>
-                    
-                    <div class="flex items-center space-x-4 pt-3 border-t border-blue-200">
-                        <button class="flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-800">
-                            <span>������</span>
-                            <span>Helpful</span>
-                        </button>
-                        <button class="flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-800">
-                            <span>������</span>
-                            <span>Not helpful</span>
-                        </button>
-                        <button class="flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-800">
-                            <span>������</span>
-                            <span>Flag outdated</span>
-                        </button>
-                    </div>
-                </div>
+            <div class="max-w-3xl mx-auto text-center py-12">
+                <i class="fas fa-comments text-gray-300 text-6xl mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Medical Device Regulatory Assistant</h3>
+                <p class="text-gray-600">Ask questions about medical device regulations, compliance requirements, and regulatory standards.</p>
             </div>
         </div>
 
-        <!-- Input Area -->
         <div class="border-t border-gray-200 p-4">
             <div class="max-w-4xl mx-auto">
-                <!-- Quick Prompts -->
                 <div class="flex flex-wrap gap-2 mb-3">
-                    <button onclick="setQuickPrompt(this)" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">What tests are needed for 510(k)?</button>
-                    <button onclick="setQuickPrompt(this)" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">Summarize ISO 13485 requirements</button>
-                    <button onclick="setQuickPrompt(this)" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">NMPA Class II timeline</button>
+                    <button onclick="setQuickPrompt(this)" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">
+                        What tests are needed for 510(k)?
+                    </button>
+                    <button onclick="setQuickPrompt(this)" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">
+                        Summarize ISO 13485 requirements
+                    </button>
+                    <button onclick="setQuickPrompt(this)" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200">
+                        NMPA Class II timeline
+                    </button>
                 </div>
                 
-                <!-- Input Form -->
                 <form id="chatForm" onsubmit="sendMessage(event)" class="relative">
                     <input 
                         type="text" 
                         id="chatInput"
-                        placeholder="Ask a question... (use / commands for shortcuts)"
+                        placeholder="Ask a question about medical device regulations..."
                         class="w-full pl-4 pr-12 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                     >
                     <button 
                         type="submit"
                         class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-indigo-600 text-white p-2 rounded-lg hover:bg-indigo-700"
                     >
-                        <span>➤</span>
+                        <i class="fas fa-paper-plane"></i>
                     </button>
                 </form>
             </div>
@@ -126,33 +77,75 @@
 {% block scripts %}
 <script>
 let currentSessionId = null;
-let currentCollectionFilter = 'ALL DOCS';
+let currentCollectionFilter = null;
+let allCollections = [];
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadCollections();
+});
+
+async function loadCollections() {
+    try {
+        const response = await fetch('/api/collections/list');
+        const data = await response.json();
+        if (data.status === 'success') {
+            allCollections = data.collections;
+            renderCollectionFilters();
+        }
+    } catch (error) {
+        console.error('Error loading collections:', error);
+    }
+}
+
+function renderCollectionFilters() {
+    const container = document.getElementById('collectionFilters');
+    container.innerHTML = `
+        <button onclick="setCollectionFilter(null)" class="collection-filter px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium">
+            All Documents
+        </button>
+    `;
+    
+    allCollections.forEach(collection => {
+        const button = document.createElement('button');
+        button.onclick = () => setCollectionFilter(collection.name);
+        button.className = 'collection-filter px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium hover:bg-gray-200';
+        button.textContent = collection.display_name || collection.name;
+        container.appendChild(button);
+    });
+}
+
+function setCollectionFilter(collection) {
+    currentCollectionFilter = collection;
+    
+    document.querySelectorAll('.collection-filter').forEach(btn => {
+        btn.classList.remove('bg-indigo-100', 'text-indigo-800');
+        btn.classList.add('bg-gray-100', 'text-gray-800');
+    });
+    
+    event.target.classList.add('bg-indigo-100', 'text-indigo-800');
+    event.target.classList.remove('bg-gray-100', 'text-gray-800');
+}
 
 function startNewChat() {
     currentSessionId = null;
-    document.getElementById('messagesContainer').innerHTML = '';
+    document.getElementById('messagesContainer').innerHTML = `
+        <div class="max-w-3xl mx-auto text-center py-12">
+            <i class="fas fa-comments text-gray-300 text-6xl mb-4"></i>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Medical Device Regulatory Assistant</h3>
+            <p class="text-gray-600">Ask questions about medical device regulations, compliance requirements, and regulatory standards.</p>
+        </div>
+    `;
     document.getElementById('chatInput').value = '';
     document.getElementById('chatInput').focus();
 }
 
 function setQuickPrompt(button) {
-    document.getElementById('chatInput').value = button.textContent;
+    document.getElementById('chatInput').value = button.textContent.trim();
     document.getElementById('chatInput').focus();
 }
 
-function openDocumentViewer(docTitle, pageNumber) {
-    alert(`Opening ${docTitle} at page ${pageNumber}`);
-    // In production, this would open the document viewer modal/sidebar
-}
-
-function setCollectionFilter(collection) {
-    currentCollectionFilter = collection;
-    document.querySelectorAll('.collection-filter').forEach(btn => {
-        btn.classList.remove('bg-indigo-100', 'text-indigo-800');
-        btn.classList.add('bg-gray-100', 'text-gray-800');
-    });
-    event.target.classList.add('bg-indigo-100', 'text-indigo-800');
-    event.target.classList.remove('bg-gray-100', 'text-gray-800');
+function openDocumentViewer(docId) {
+    window.open(`/view/${docId}`, '_blank');
 }
 
 async function sendMessage(event) {
@@ -163,9 +156,15 @@ async function sendMessage(event) {
     
     if (!question) return;
     
-    // Add user message to UI
+    const container = document.getElementById('messagesContainer');
+    if (container.querySelector('.text-center.py-12')) {
+        container.innerHTML = '';
+    }
+    
     addMessageToUI('user', question);
     input.value = '';
+    
+    addLoadingMessage();
     
     try {
         const response = await fetch('/api/chat/ask', {
@@ -176,11 +175,13 @@ async function sendMessage(event) {
             body: JSON.stringify({
                 question: question,
                 session_id: currentSessionId,
-                collection_filter: currentCollectionFilter !== 'ALL DOCS' ? currentCollectionFilter : null
+                collection_filter: currentCollectionFilter
             })
         });
         
         const data = await response.json();
+        
+        removeLoadingMessage();
         
         if (data.status === 'success') {
             currentSessionId = data.result.session_id;
@@ -189,6 +190,7 @@ async function sendMessage(event) {
             throw new Error(data.message);
         }
     } catch (error) {
+        removeLoadingMessage();
         addMessageToUI('error', 'Sorry, there was an error processing your question. Please try again.');
     }
 }
@@ -197,13 +199,13 @@ function addMessageToUI(role, content) {
     const container = document.getElementById('messagesContainer');
     
     const messageDiv = document.createElement('div');
-    messageDiv.className = `max-w-3xl ${role === 'user' ? '' : 'ml-11'}`;
+    messageDiv.className = `max-w-3xl mx-auto ${role === 'user' ? '' : 'ml-11'}`;
     
     if (role === 'user') {
         messageDiv.innerHTML = `
             <div class="flex items-start space-x-3">
-                <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
-                    <span class="text-sm font-medium">U</span>
+                <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-user text-white text-sm"></i>
                 </div>
                 <div class="bg-white border border-gray-200 rounded-lg p-4 flex-1">
                     <p class="text-gray-900">${content}</p>
@@ -222,36 +224,69 @@ function addMessageToUI(role, content) {
     container.scrollTop = container.scrollHeight;
 }
 
+function addLoadingMessage() {
+    const container = document.getElementById('messagesContainer');
+    
+    const loadingDiv = document.createElement('div');
+    loadingDiv.id = 'loadingMessage';
+    loadingDiv.className = 'max-w-3xl mx-auto ml-11';
+    loadingDiv.innerHTML = `
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex items-center space-x-2">
+                <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-indigo-600"></div>
+                <p class="text-gray-700">Analyzing regulations...</p>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(loadingDiv);
+    container.scrollTop = container.scrollHeight;
+}
+
+function removeLoadingMessage() {
+    const loadingMsg = document.getElementById('loadingMessage');
+    if (loadingMsg) {
+        loadingMsg.remove();
+    }
+}
+
 function addAssistantMessageToUI(answer) {
     const container = document.getElementById('messagesContainer');
     
     const messageDiv = document.createElement('div');
-    messageDiv.className = 'max-w-3xl ml-11';
+    messageDiv.className = 'max-w-3xl mx-auto ml-11';
     
     let citationsHTML = '';
-    if (answer.regulatory_basis && answer.regulatory_basis !== 'No relevant regulation found') {
-        citationsHTML = `
-            <div class="flex items-center space-x-2 mb-3">
-                <span class="citation-chip" onclick="openDocumentViewer('${answer.source_document}', 1)">${answer.regulatory_basis}</span>
-            </div>
-        `;
+    if (answer.citations && answer.citations.length > 0) {
+        const citationsList = answer.citations.map((citation, index) => {
+            return `<button onclick="openDocumentViewer('${citation.document_id}')" 
+                    class="citation-chip px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs hover:bg-blue-200">
+                    [${index + 1}] ${citation.text}
+                </button>`;
+        }).join(' ');
+        citationsHTML = `<div class="flex flex-wrap gap-2 mb-3">${citationsList}</div>`;
     }
+    
+    const regulatoryBasis = answer.regulatory_basis !== 'No relevant regulation found' 
+        ? `<div class="mb-3 p-2 bg-gray-50 rounded text-sm"><strong>Regulatory Basis:</strong> ${answer.regulatory_basis}</div>`
+        : '';
     
     messageDiv.innerHTML = `
         <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <p class="text-gray-900 mb-3">${answer.detailed_analysis}</p>
+            ${regulatoryBasis}
+            <p class="text-gray-900 mb-3 whitespace-pre-wrap">${answer.detailed_analysis}</p>
             ${citationsHTML}
             <div class="flex items-center space-x-4 pt-3 border-t border-blue-200">
                 <button class="flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-800">
-                    <span>������</span>
+                    <i class="fas fa-thumbs-up"></i>
                     <span>Helpful</span>
                 </button>
                 <button class="flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-800">
-                    <span>������</span>
+                    <i class="fas fa-thumbs-down"></i>
                     <span>Not helpful</span>
                 </button>
                 <button class="flex items-center space-x-1 text-sm text-gray-600 hover:text-gray-800">
-                    <span>������</span>
+                    <i class="fas fa-flag"></i>
                     <span>Flag outdated</span>
                 </button>
             </div>
@@ -262,7 +297,6 @@ function addAssistantMessageToUI(answer) {
     container.scrollTop = container.scrollHeight;
 }
 
-// Handle Enter key in chat input
 document.getElementById('chatInput').addEventListener('keypress', function(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();

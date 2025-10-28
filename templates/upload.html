@@ -2,13 +2,11 @@
 
 {% block content %}
 <div class="max-w-4xl mx-auto">
-    <!-- Header -->
     <div class="mb-8">
         <h1 class="text-2xl font-bold text-gray-900">Upload Document</h1>
         <p class="text-gray-600">Add new regulatory documents to the knowledge base</p>
     </div>
 
-    <!-- Error Summary -->
     <div id="errorSummary" class="hidden mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
         <div class="flex items-start space-x-3">
             <i class="fas fa-exclamation-triangle text-red-600 text-xl mt-1"></i>
@@ -19,13 +17,11 @@
         </div>
     </div>
 
-    <!-- Upload Form -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <form id="uploadForm" enctype="multipart/form-data">
-            <!-- File Upload -->
             <div class="mb-6">
                 <label class="block text-sm font-medium text-gray-700 mb-2">Document File <span class="text-red-500">*</span></label>
-                <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
+                <div id="fileUploadArea" class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
                     <input 
                         type="file" 
                         id="fileInput"
@@ -57,9 +53,9 @@
                     </div>
                 </div>
                 <p id="fileError" class="hidden mt-2 text-sm text-red-600"></p>
+                <p id="fileTypeError" class="hidden mt-2 text-sm text-red-600"></p>
             </div>
 
-            <!-- File Name Field -->
             <div class="mb-6">
                 <label class="block text-sm font-medium text-gray-700 mb-2">File Name <span class="text-red-500">*</span></label>
                 <input 
@@ -67,17 +63,15 @@
                     name="file_name"
                     id="fileNameInput"
                     placeholder="Enter file name (letters, numbers, ., _, - only)"
-                    maxlength="64"
+                    maxlength="128"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                     required
                 >
                 <p id="fileNameError" class="hidden mt-2 text-sm text-red-600"></p>
-                <p class="mt-1 text-sm text-gray-500">Only letters, numbers, dots (.), underscores (_), and hyphens (-) are allowed. Max 64 characters.</p>
+                <p class="mt-1 text-sm text-gray-500">Only letters, numbers, dots (.), underscores (_), and hyphens (-) are allowed. Max 128 characters.</p>
             </div>
 
-            <!-- Metadata Fields -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <!-- Country -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Country/Region <span class="text-red-500">*</span></label>
                     <select 
@@ -91,7 +85,6 @@
                     <p id="countryError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
-                <!-- Document Type -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Document Type <span class="text-red-500">*</span></label>
                     <select 
@@ -110,7 +103,6 @@
                     <p id="documentTypeError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
-                <!-- Regulation ID -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Regulation ID</label>
                     <input 
@@ -124,7 +116,6 @@
                     <p id="regulationIdError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
-                <!-- Issuing Authority -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Issuing Authority <span class="text-red-500">*</span></label>
                     <input 
@@ -139,7 +130,6 @@
                     <p id="issuingAuthorityError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
                 
-                <!-- Collections -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Collection <span class="text-red-500">*</span></label>
                     <select 
@@ -153,7 +143,6 @@
                     <p id="collectionError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
-                <!-- Status -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Status <span class="text-red-500">*</span></label>
                     <select 
@@ -170,7 +159,6 @@
                     <p id="statusError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
-                <!-- Effective Date -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Effective Date <span class="text-red-500">*</span></label>
                     <input 
@@ -184,7 +172,6 @@
                     <p id="effectiveDateError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
-                <!-- Version -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Version</label>
                     <input 
@@ -199,7 +186,6 @@
                 </div>
             </div>
 
-            <!-- Tags Section -->
             <div class="mb-6">
                 <label class="block text-sm font-medium text-gray-700 mb-2">Tags</label>
                 <div class="relative">
@@ -212,17 +198,13 @@
                         autocomplete="off"
                     >
                     <input type="hidden" name="tags" id="tagsHidden">
-                    <!-- Tag Suggestions Dropdown -->
-                    <div id="tagSuggestions" class="hidden absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto">
-                    </div>
+                    <div id="tagSuggestions" class="hidden absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-48 overflow-y-auto"></div>
                 </div>
-                <p id="tagsError" class="hidden mt-2 text-sm text-red-600"></p>
-                <!-- Tag Display -->
                 <div id="tagContainer" class="mt-2 flex flex-wrap gap-2"></div>
+                <p id="tagsError" class="hidden mt-2 text-sm text-red-600"></p>
                 <p class="mt-1 text-sm text-gray-500">Press Enter to add tags. Maximum 8 tags allowed.</p>
             </div>
 
-            <!-- Submit Button -->
             <div class="flex items-center justify-end space-x-4">
                 <button 
                     type="button"
@@ -243,69 +225,29 @@
         </form>
     </div>
 
-    <!-- Processing Status -->
-    <div id="uploadStatus" class="hidden mt-6">
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div class="flex items-center space-x-3">
-                <i class="fas fa-spinner fa-spin text-blue-600 text-xl"></i>
-                <div>
-                    <p class="font-medium text-blue-900">Processing Document</p>
-                    <p class="text-sm text-blue-700">This may take a few minutes. The document will be available in the knowledge base once processing is complete.</p>
-                </div>
-            </div>
-        </div>
-    </div>
+    <div id="uploadStatus" class="hidden mt-6"></div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-// Global state
 let selectedTags = [];
-let allCountries = [];
-let allCollections = [];
-let allTags = [];
 const MAX_TAGS = 8;
 const TAG_COLORS = ['bg-blue-100 text-blue-800', 'bg-green-100 text-green-800', 'bg-purple-100 text-purple-800', 
-                    'bg-pink-100 text-pink-800', 'bg-yellow-100 text-yellow-800', 'bg-indigo-100 text-indigo-800',
-                    'bg-red-100 text-red-800', 'bg-teal-100 text-teal-800'];
+                    'bg-pink-100 text-pink-800', 'bg-yellow-100 text-yellow-800', 'bg-indigo-100 text-indigo-800'];
 
-// Load data on page load
 document.addEventListener('DOMContentLoaded', async () => {
     await loadCountries();
     await loadCollections();
-    await loadTags();
-    
-    // Auto-fill file name when file is selected
-    setupFileNameAutoFill();
+    setupFileHandling();
+    setupFormValidation();
 });
 
-// Setup file name auto-fill
-function setupFileNameAutoFill() {
-    const fileInput = document.getElementById('fileInput');
-    const fileNameInput = document.getElementById('fileNameInput');
-    
-    fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length) {
-            const file = e.target.files[0];
-            const originalName = file.name;
-            // Remove extension and set as default file name
-            const baseName = originalName.replace(/\.[^/.]+$/, "");
-            fileNameInput.value = baseName;
-            
-            // Trigger validation
-            validateFileName(fileNameInput.value);
-        }
-    });
-}
-
-// Load countries from API
 async function loadCountries() {
     try {
         const response = await fetch('/api/countries');
         const data = await response.json();
         if (data.status === 'success') {
-            allCountries = data.countries;
             const select = document.getElementById('countrySelect');
             data.countries.forEach(country => {
                 const option = document.createElement('option');
@@ -319,13 +261,11 @@ async function loadCountries() {
     }
 }
 
-// Load collections from API
 async function loadCollections() {
     try {
         const response = await fetch('/api/collections/list');
         const data = await response.json();
         if (data.status === 'success') {
-            allCollections = data.collections;
             const select = document.getElementById('collectionSelect');
             data.collections.forEach(collection => {
                 const option = document.createElement('option');
@@ -339,131 +279,77 @@ async function loadCollections() {
     }
 }
 
-// Load tags from API
-async function loadTags() {
-    try {
-        const response = await fetch('/api/tags');
-        const data = await response.json();
-        if (data.status === 'success') {
-            allTags = data.tags;
+function setupFileHandling() {
+    const fileInput = document.getElementById('fileInput');
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    
+    uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('border-indigo-400', 'bg-indigo-50');
+    });
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
+    });
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
+        if (e.dataTransfer.files.length) {
+            handleFileSelect(e.dataTransfer.files[0]);
         }
-    } catch (error) {
-        console.error('Error loading tags:', error);
-    }
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
 }
 
-// File upload handling
-const fileInput = document.getElementById('fileInput');
-const uploadArea = document.getElementById('uploadArea');
-const fileInfo = document.getElementById('fileInfo');
-const fileName = document.getElementById('fileName');
-
-uploadArea.addEventListener('click', () => fileInput.click());
-uploadArea.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    uploadArea.classList.add('border-indigo-400', 'bg-indigo-50');
-});
-uploadArea.addEventListener('dragleave', () => {
-    uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
-});
-uploadArea.addEventListener('drop', (e) => {
-    e.preventDefault();
-    uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
-    if (e.dataTransfer.files.length) {
-        handleFileSelect(e.dataTransfer.files[0]);
-    }
-});
-
-fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length) {
-        handleFileSelect(e.target.files[0]);
-    }
-});
-
 function handleFileSelect(file) {
-    const maxSize = 50 * 1024 * 1024; // 50MB
+    const maxSize = 50 * 1024 * 1024;
     const allowedTypes = ['.pdf', '.doc', '.docx', '.xlsx', '.txt'];
     const fileExt = '.' + file.name.split('.').pop().toLowerCase();
     
-    // Clear previous errors
-    hideError('fileError');
+    clearFieldError('file');
+    clearFieldError('file_type');
     
-    // Validate file size
     if (file.size > maxSize) {
-        showError('fileError', 'Document size cannot exceed 50MB');
-        fileInput.value = '';
+        showFieldError('file', 'Document size cannot exceed 50MB');
+        document.getElementById('fileInput').value = '';
         return;
     }
     
-    // Validate file type
     if (!allowedTypes.includes(fileExt)) {
-        showError('fileError', 'File type must be PDF, DOC, DOCX, XLSX, or TXT');
-        fileInput.value = '';
+        showFieldError('file_type', 'File type must be PDF, DOC, DOCX, XLSX, or TXT');
+        document.getElementById('fileInput').value = '';
         return;
     }
     
-    fileName.textContent = file.name;
-    uploadArea.classList.add('hidden');
-    fileInfo.classList.remove('hidden');
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('uploadArea').classList.add('hidden');
+    document.getElementById('fileInfo').classList.remove('hidden');
     
-    // Auto-fill file name
     const baseName = file.name.replace(/\.[^/.]+$/, "");
     document.getElementById('fileNameInput').value = baseName;
-    validateFileName(baseName);
 }
 
 function clearFile() {
-    fileInput.value = '';
-    uploadArea.classList.remove('hidden');
-    fileInfo.classList.add('hidden');
-    hideError('fileError');
+    document.getElementById('fileInput').value = '';
+    document.getElementById('uploadArea').classList.remove('hidden');
+    document.getElementById('fileInfo').classList.add('hidden');
+    clearFieldError('file');
+    clearFieldError('file_type');
     document.getElementById('fileNameInput').value = '';
 }
 
-// File name validation
-function validateFileName(fileName) {
-    const fileNameInput = document.getElementById('fileNameInput');
-    const fileNameError = document.getElementById('fileNameError');
-    
-    if (!fileName) {
-        showError('fileNameError', 'File Name is required');
-        fileNameInput.classList.add('border-red-500');
-        return false;
-    }
-    
-    if (fileName.length > 128) {
-        showError('fileNameError', 'File Name cannot exceed 128 characters');
-        fileNameInput.classList.add('border-red-500');
-        return false;
-    }
-    
-    const fileNamePattern = /^[A-Za-z0-9._-]+$/;
-    if (!fileNamePattern.test(fileName)) {
-        showError('fileNameError', 'File Name can only contain letters, numbers, dots (.), underscores (_), and hyphens (-)');
-        fileNameInput.classList.add('border-red-500');
-        return false;
-    }
-    
-    hideError('fileNameError');
-    fileNameInput.classList.remove('border-red-500');
-    return true;
-}
-
-// Real-time file name validation
-document.getElementById('fileNameInput').addEventListener('input', function() {
-    validateFileName(this.value);
-});
-
-// Tag handling
 const tagInput = document.getElementById('tagInput');
 const tagSuggestions = document.getElementById('tagSuggestions');
-const tagContainer = document.getElementById('tagContainer');
-const tagsHidden = document.getElementById('tagsHidden');
 
-// Show tag suggestions
 tagInput.addEventListener('input', async (e) => {
     const query = e.target.value.trim();
-    
     if (query.length === 0) {
         tagSuggestions.classList.add('hidden');
         return;
@@ -472,14 +358,11 @@ tagInput.addEventListener('input', async (e) => {
     try {
         const response = await fetch(`/api/tags?search=${encodeURIComponent(query)}`);
         const data = await response.json();
-        
         if (data.status === 'success' && data.tags.length > 0) {
             showTagSuggestions(data.tags);
-        } else {
-            tagSuggestions.classList.add('hidden');
         }
     } catch (error) {
-        console.error('Error fetching tag suggestions:', error);
+        console.error('Error fetching tags:', error);
     }
 });
 
@@ -496,237 +379,278 @@ function showTagSuggestions(tags) {
         const div = document.createElement('div');
         div.className = 'px-4 py-2 hover:bg-gray-100 cursor-pointer';
         div.textContent = tag;
-        div.onclick = () => selectTag(tag);
+        div.onclick = () => addTag(tag);
         tagSuggestions.appendChild(div);
     });
     
     tagSuggestions.classList.remove('hidden');
 }
 
-// Add tag on Enter
 tagInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
         e.preventDefault();
         const tag = tagInput.value.trim();
-        if (tag) {
-            addTag(tag);
-        }
+        if (tag) addTag(tag);
     }
 });
 
-function selectTag(tag) {
-    addTag(tag);
-    tagSuggestions.classList.add('hidden');
-}
-
-async function addTag(tag) {
-    // Validate tag
-    if (selectedTags.length >= MAX_TAGS) {
-        showError('tagsError', `Cannot have more than ${MAX_TAGS} tags`);
-        return;
-    }
+function addTag(tag) {
+    if (selectedTags.length >= MAX_TAGS || selectedTags.includes(tag)) return;
     
-    if (selectedTags.includes(tag)) {
-        showError('tagsError', 'Tag already added');
-        tagInput.value = '';
-        return;
-    }
-    
-    // Validate tag format
     const tagPattern = /^[A-Za-z0-9]+$/;
-    if (!tagPattern.test(tag)) {
-        showError('tagsError', 'Tag can only contain letters and numbers');
-        return;
-    }
+    if (!tagPattern.test(tag) || tag.length > 32) return;
     
-    if (tag.length > 32) {
-        showError('tagsError', 'Tag cannot exceed 32 characters');
-        return;
-    }
-    
-    hideError('tagsError');
     selectedTags.push(tag);
     renderTags();
     tagInput.value = '';
     tagSuggestions.classList.add('hidden');
-    updateTagsHidden();
+    document.getElementById('tagsHidden').value = selectedTags.join(',');
+    clearFieldError('tags');
 }
 
 function removeTag(tag) {
     selectedTags = selectedTags.filter(t => t !== tag);
     renderTags();
-    updateTagsHidden();
+    document.getElementById('tagsHidden').value = selectedTags.join(',');
 }
 
 function renderTags() {
-    tagContainer.innerHTML = '';
+    const container = document.getElementById('tagContainer');
+    container.innerHTML = '';
     selectedTags.forEach((tag, index) => {
         const colorClass = TAG_COLORS[index % TAG_COLORS.length];
         const tagEl = document.createElement('span');
         tagEl.className = `inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${colorClass}`;
-        tagEl.innerHTML = `
-            ${tag}
-            <button type="button" onclick="removeTag('${tag}')" class="ml-2 focus:outline-none">
-                <i class="fas fa-times text-xs"></i>
-            </button>
-        `;
-        tagContainer.appendChild(tagEl);
+        tagEl.innerHTML = `${tag}<button type="button" onclick="removeTag('${tag}')" class="ml-2 focus:outline-none"><i class="fas fa-times text-xs"></i></button>`;
+        container.appendChild(tagEl);
     });
 }
 
-function updateTagsHidden() {
-    tagsHidden.value = selectedTags.join(',');
-}
-
-// Field validation
-async function validateField(fieldName, value) {
-    if (!value) return true;
-    
-    try {
-        const response = await fetch('/api/validate/field', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({field: fieldName, value: value})
+// 表单验证相关函数
+function setupFormValidation() {
+    // 为所有输入字段添加输入事件监听器，清除错误状态
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => {
+        input.addEventListener('input', () => {
+            const fieldName = input.name;
+            clearFieldError(fieldName);
         });
         
-        const data = await response.json();
-        return data.valid;
-    } catch (error) {
-        console.error('Validation error:', error);
-        return true;
+        input.addEventListener('change', () => {
+            const fieldName = input.name;
+            clearFieldError(fieldName);
+        });
+    });
+}
+
+function showFieldError(fieldName, message) {
+    // 隐藏错误汇总
+    document.getElementById('errorSummary').classList.add('hidden');
+    
+    // 根据字段名找到对应的元素
+    let element, errorElement;
+    
+    switch(fieldName) {
+        case 'file':
+            element = document.getElementById('fileUploadArea');
+            errorElement = document.getElementById('fileError');
+            break;
+        case 'file_type':
+            element = document.getElementById('fileUploadArea');
+            errorElement = document.getElementById('fileTypeError');
+            break;
+        case 'file_name':
+            element = document.getElementById('fileNameInput');
+            errorElement = document.getElementById('fileNameError');
+            break;
+        case 'country':
+            element = document.getElementById('countrySelect');
+            errorElement = document.getElementById('countryError');
+            break;
+        case 'document_type':
+            element = document.getElementById('documentType');
+            errorElement = document.getElementById('documentTypeError');
+            break;
+        case 'regulation_id':
+            element = document.getElementById('regulationId');
+            errorElement = document.getElementById('regulationIdError');
+            break;
+        case 'issuing_authority':
+            element = document.getElementById('issuingAuthority');
+            errorElement = document.getElementById('issuingAuthorityError');
+            break;
+        case 'collection':
+            element = document.getElementById('collectionSelect');
+            errorElement = document.getElementById('collectionError');
+            break;
+        case 'status':
+            element = document.getElementById('statusSelect');
+            errorElement = document.getElementById('statusError');
+            break;
+        case 'effective_date':
+            element = document.getElementById('effectiveDate');
+            errorElement = document.getElementById('effectiveDateError');
+            break;
+        case 'version':
+            element = document.getElementById('version');
+            errorElement = document.getElementById('versionError');
+            break;
+        case 'tags':
+            element = document.getElementById('tagInput');
+            errorElement = document.getElementById('tagsError');
+            break;
+        default:
+            return;
+    }
+    
+    if (element) {
+        element.classList.add('border-red-500', 'border-2');
+        element.classList.remove('border-gray-300');
+    }
+    
+    if (errorElement) {
+        errorElement.textContent = message;
+        errorElement.classList.remove('hidden');
     }
 }
 
-// Real-time validation for specific fields
-document.getElementById('regulationId').addEventListener('blur', async function() {
-    const value = this.value.trim();
-    if (value) {
-        const isValid = await validateField('regulation_id', value);
-        if (!isValid) {
-            showError('regulationIdError', 'Regulation ID can only contain letters, numbers, dots (.), and underscores (_)');
-            this.classList.add('border-red-500');
-        } else {
-            hideError('regulationIdError');
-            this.classList.remove('border-red-500');
-        }
+function clearFieldError(fieldName) {
+    let element, errorElement;
+    
+    switch(fieldName) {
+        case 'file':
+            element = document.getElementById('fileUploadArea');
+            errorElement = document.getElementById('fileError');
+            break;
+        case 'file_type':
+            element = document.getElementById('fileUploadArea');
+            errorElement = document.getElementById('fileTypeError');
+            break;
+        case 'file_name':
+            element = document.getElementById('fileNameInput');
+            errorElement = document.getElementById('fileNameError');
+            break;
+        case 'country':
+            element = document.getElementById('countrySelect');
+            errorElement = document.getElementById('countryError');
+            break;
+        case 'document_type':
+            element = document.getElementById('documentType');
+            errorElement = document.getElementById('documentTypeError');
+            break;
+        case 'regulation_id':
+            element = document.getElementById('regulationId');
+            errorElement = document.getElementById('regulationIdError');
+            break;
+        case 'issuing_authority':
+            element = document.getElementById('issuingAuthority');
+            errorElement = document.getElementById('issuingAuthorityError');
+            break;
+        case 'collection':
+            element = document.getElementById('collectionSelect');
+            errorElement = document.getElementById('collectionError');
+            break;
+        case 'status':
+            element = document.getElementById('statusSelect');
+            errorElement = document.getElementById('statusError');
+            break;
+        case 'effective_date':
+            element = document.getElementById('effectiveDate');
+            errorElement = document.getElementById('effectiveDateError');
+            break;
+        case 'version':
+            element = document.getElementById('version');
+            errorElement = document.getElementById('versionError');
+            break;
+        case 'tags':
+            element = document.getElementById('tagInput');
+            errorElement = document.getElementById('tagsError');
+            break;
+        default:
+            return;
     }
-});
-
-document.getElementById('issuingAuthority').addEventListener('blur', async function() {
-    const value = this.value.trim();
-    if (value) {
-        const isValid = await validateField('issuing_authority', value);
-        if (!isValid) {
-            showError('issuingAuthorityError', 'Issuing Authority can only contain letters, numbers, and spaces');
-            this.classList.add('border-red-500');
-        } else {
-            hideError('issuingAuthorityError');
-            this.classList.remove('border-red-500');
-        }
+    
+    if (element) {
+        element.classList.remove('border-red-500', 'border-2');
+        element.classList.add('border-gray-300');
     }
-});
-
-document.getElementById('version').addEventListener('blur', async function() {
-    const value = this.value.trim();
-    if (value) {
-        const isValid = await validateField('version', value);
-        if (!isValid) {
-            showError('versionError', 'Version can only contain letters, numbers, dots (.), and underscores (_)');
-            this.classList.add('border-red-500');
-        } else {
-            hideError('versionError');
-            this.classList.remove('border-red-500');
-        }
-    }
-});
-
-// Date format validation
-document.getElementById('effectiveDate').addEventListener('blur', async function() {
-    const value = this.value.trim();
-    if (value) {
-        const isValid = await validateField('effective_date', value);
-        if (!isValid) {
-            showError('effectiveDateError', 'Date must be in format yyyy/mm/dd');
-            this.classList.add('border-red-500');
-        } else {
-            hideError('effectiveDateError');
-            this.classList.remove('border-red-500');
-        }
-    }
-});
-
-// Status validation
-document.getElementById('statusSelect').addEventListener('change', function() {
-    const value = this.value;
-    if (!value) {
-        showError('statusError', 'Status is required');
-        this.classList.add('border-red-500');
-    } else {
-        hideError('statusError');
-        this.classList.remove('border-red-500');
-    }
-});
-
-// Error handling functions
-function showError(elementId, message) {
-    const errorEl = document.getElementById(elementId);
-    if (errorEl) {
-        errorEl.textContent = message;
-        errorEl.classList.remove('hidden');
+    
+    if (errorElement) {
+        errorElement.classList.add('hidden');
     }
 }
 
-function hideError(elementId) {
-    const errorEl = document.getElementById(elementId);
-    if (errorEl) {
-        errorEl.classList.add('hidden');
-    }
+function clearAllErrors() {
+    const fields = [
+        'file', 'file_type', 'file_name', 'country', 'document_type', 
+        'regulation_id', 'issuing_authority', 'collection', 'status', 
+        'effective_date', 'version', 'tags'
+    ];
+    
+    fields.forEach(field => clearFieldError(field));
+    document.getElementById('errorSummary').classList.add('hidden');
 }
 
-function showErrorSummary(errors) {
+function displayServerErrors(errors) {
+    clearAllErrors();
+    
+    if (!errors || Object.keys(errors).length === 0) {
+        return;
+    }
+    
+    // 显示错误汇总
     const errorSummary = document.getElementById('errorSummary');
     const errorList = document.getElementById('errorList');
-    
     errorList.innerHTML = '';
-    Object.values(errors).forEach(error => {
+    
+    Object.keys(errors).forEach(field => {
+        const errorMessage = errors[field];
+        
+        // 为每个字段显示具体错误
+        showFieldError(field, errorMessage);
+        
+        // 添加到错误汇总列表
         const li = document.createElement('li');
-        li.textContent = error;
+        li.textContent = `${getFieldDisplayName(field)}: ${errorMessage}`;
         errorList.appendChild(li);
     });
     
     errorSummary.classList.remove('hidden');
-    errorSummary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function hideErrorSummary() {
-    document.getElementById('errorSummary').classList.add('hidden');
+function getFieldDisplayName(field) {
+    const fieldNames = {
+        'file': 'Document File',
+        'file_type': 'File Type',
+        'file_name': 'File Name',
+        'country': 'Country/Region',
+        'document_type': 'Document Type',
+        'regulation_id': 'Regulation ID',
+        'issuing_authority': 'Issuing Authority',
+        'collection': 'Collection',
+        'status': 'Status',
+        'effective_date': 'Effective Date',
+        'version': 'Version',
+        'tags': 'Tags',
+        'required': 'Required Fields'
+    };
+    
+    return fieldNames[field] || field;
 }
-
-// Form submission with retry mechanism
-let retryCount = 0;
-const MAX_RETRIES = 3;
 
 document.getElementById('uploadForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    
-    // Validate file name
-    const fileNameValue = document.getElementById('fileNameInput').value.trim();
-    if (!validateFileName(fileNameValue)) {
-        return;
-    }
-    
-    // Clear previous errors
-    hideErrorSummary();
-    ['fileError', 'countryError', 'documentTypeError', 'collectionError', 'issuingAuthorityError', 'statusError', 'effectiveDateError'].forEach(hideError);
     
     const formData = new FormData(e.target);
     const submitButton = document.getElementById('submitButton');
     const uploadStatus = document.getElementById('uploadStatus');
     
-    // Show processing status
+    // 清除之前的错误状态
+    clearAllErrors();
+    
     submitButton.disabled = true;
-    submitButton.innerHTML = '<i class="fas fa-hourglass-half"></i><span>Uploading...</span>';
-    uploadStatus.classList.remove('hidden');
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Uploading...</span>';
+    uploadStatus.classList.add('hidden');
     
     try {
         const response = await fetch('/api/documents/upload', {
@@ -735,92 +659,67 @@ document.getElementById('uploadForm').addEventListener('submit', async (e) => {
         });
         
         const data = await response.json();
+        console.log('Server response:', data);
         
         if (data.status === 'success') {
-            // Success
             uploadStatus.innerHTML = `
                 <div class="bg-green-50 border border-green-200 rounded-lg p-4">
                     <div class="flex items-center space-x-3">
                         <i class="fas fa-check-circle text-green-600 text-xl"></i>
                         <div>
                             <p class="font-medium text-green-900">Document Uploaded Successfully</p>
-                            <p class="text-sm text-green-700">The document has been added to the knowledge base and is being processed.</p>
+                            <p class="text-sm text-green-700">Document ID: ${data.doc_id}</p>
                         </div>
                     </div>
                 </div>
             `;
+            uploadStatus.classList.remove('hidden');
             
-            retryCount = 0; // Reset retry count
-            
-            // Redirect to documents page after 2 seconds
+            // 3秒后跳转到文档列表
             setTimeout(() => {
                 location.href = '/documents';
-            }, 2000);
+            }, 3000);
+            
         } else {
-            // Validation errors
+            // 显示服务器返回的详细错误信息
             if (data.errors) {
-                showErrorSummary(data.errors);
-                
-                // Show individual field errors
-                Object.keys(data.errors).forEach(field => {
-                    const errorId = field + 'Error';
-                    const inputEl = document.querySelector(`[name="${field}"]`);
-                    if (inputEl) {
-                        inputEl.classList.add('border-red-500');
-                        showError(errorId, data.errors[field]);
-                    }
-                });
+                displayServerErrors(data.errors);
             } else {
-                throw new Error(data.message);
+                // 如果没有具体错误信息，显示通用错误
+                uploadStatus.innerHTML = `
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-times-circle text-red-600 text-xl"></i>
+                            <div><p class="font-medium text-red-900">Upload Failed</p><p class="text-sm text-red-700">${data.message || 'Unknown error occurred'}</p></div>
+                        </div>
+                    </div>
+                `;
+                uploadStatus.classList.remove('hidden');
             }
             
-            submitButton.disabled = false;
-            submitButton.innerHTML = '<i class="fas fa-cloud-upload-alt"></i><span>Upload Document</span>';
-            uploadStatus.classList.add('hidden');
+            // 滚动到错误区域
+            uploadStatus.scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'center' 
+            });
         }
     } catch (error) {
-        retryCount++;
-        
-        if (retryCount < MAX_RETRIES) {
-            // Retry upload
-            uploadStatus.innerHTML = `
-                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <div class="flex items-center space-x-3">
-                        <i class="fas fa-spinner fa-spin text-yellow-600 text-xl"></i>
-                        <div>
-                            <p class="font-medium text-yellow-900">Network Error - Retrying...</p>
-                            <p class="text-sm text-yellow-700">Attempt ${retryCount} of ${MAX_RETRIES}</p>
-                        </div>
-                    </div>
+        console.error('Upload error:', error);
+        uploadStatus.innerHTML = `
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-times-circle text-red-600 text-xl"></i>
+                    <div><p class="font-medium text-red-900">Upload Failed</p><p class="text-sm text-red-700">Network error: ${error.message}</p></div>
                 </div>
-            `;
-            
-            // Retry after 2 seconds
-            setTimeout(() => {
-                document.getElementById('uploadForm').dispatchEvent(new Event('submit'));
-            }, 2000);
-        } else {
-            // Max retries reached - show error
-            uploadStatus.innerHTML = `
-                <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                    <div class="flex items-center space-x-3">
-                        <i class="fas fa-times-circle text-red-600 text-xl"></i>
-                        <div>
-                            <p class="font-medium text-red-900">Upload Failed</p>
-                            <p class="text-sm text-red-700">${error.message || 'Network error. Please check your connection and try again.'}</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            retryCount = 0; // Reset for next attempt
-            submitButton.disabled = false;
-            submitButton.innerHTML = '<i class="fas fa-cloud-upload-alt"></i><span>Upload Document</span>';
-        }
+            </div>
+        `;
+        uploadStatus.classList.remove('hidden');
+    } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = '<i class="fas fa-cloud-upload-alt"></i><span>Upload Document</span>';
     }
 });
 
-// Click outside to close tag suggestions
 document.addEventListener('click', (e) => {
     if (!tagInput.contains(e.target) && !tagSuggestions.contains(e.target)) {
         tagSuggestions.classList.add('hidden');
