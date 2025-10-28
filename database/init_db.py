@@ -15,12 +15,16 @@ class DatabaseInitializer:
         
         documents = self.db.documents
         documents.create_index([('filename', ASCENDING)], unique=True)
+        documents.create_index([('file_name', ASCENDING)])  # Index for new file_name field
         documents.create_index([('country', ASCENDING)])
         documents.create_index([('document_type', ASCENDING)])
-        documents.create_index([('language', ASCENDING)])
+        documents.create_index([('language', ASCENDING)])  # Keep for potential future use
         documents.create_index([('regulation_id', ASCENDING)])
+        documents.create_index([('issuing_authority', ASCENDING)])  # Index for issuing authority
         documents.create_index([('collection', ASCENDING)])
         documents.create_index([('tags', ASCENDING)])  # Index for tags array
+        documents.create_index([('status', ASCENDING)])  # Index for status field
+        documents.create_index([('update_time', ASCENDING)])  # Index for update_time field
         documents.create_index([('content_text', TEXT)])
         
         # 2. Document Chunks Collection (for vector embeddings)

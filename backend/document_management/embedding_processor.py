@@ -3,6 +3,7 @@ from modelscope.utils.constant import Tasks
 import numpy as np
 from pymongo import MongoClient
 from config.config import Config
+from datetime import datetime
 import re
 
 class EmbeddingProcessor:
@@ -46,7 +47,7 @@ class EmbeddingProcessor:
             if not document:
                 return {'status': 'error', 'message': 'Document not found'}
             
-            # 删除旧的文档块（如果存在）
+            # Delete old chunks if they exist
             self.db.document_chunks.delete_many({'document_id': doc_id})
             
             # Chunk the content
@@ -57,7 +58,7 @@ class EmbeddingProcessor:
                 embedding = self.generate_embedding(chunk)
                 
                 if embedding is not None:
-                    # 提取页面信息（针对PDF）
+                    # Extract page information (for PDFs)
                     page_number = self._extract_page_number(chunk, idx, document.get('page_count', 1))
                     
                     chunk_data = {
@@ -66,21 +67,21 @@ class EmbeddingProcessor:
                         'chunk_text': chunk,
                         'embedding': embedding.tolist() if isinstance(embedding, np.ndarray) else embedding,
                         'language': document['language'],
-                        'page_number': page_number,  # 新增：页面号
-                        'collection': document.get('collection'),  # 新增：集合字段
-                        'tags': document.get('tags', []),  # 新增：标签字段
+                        'page_number': page_number,
+                        'collection': document.get('collection'),
+                        'tags': document.get('tags', []),
                         'metadata': {
                             'country': document['country'],
                             'regulation_id': document.get('regulation_id', ''),
                             'document_type': document.get('document_type', ''),
                             'issuing_authority': document.get('issuing_authority', ''),
-                            'document_name': document.get('original_name', '')
+                            'document_name': document.get('file_name', document.get('original_name', ''))
                         }
                     }
                     
                     self.db.document_chunks.insert_one(chunk_data)
             
-            # 更新文档处理状态
+            # Update document processing status
             self.db.documents.update_one(
                 {'_id': doc_id},
                 {'$set': {'embedding_status': 'completed', 'last_updated': datetime.now()}}
@@ -89,7 +90,7 @@ class EmbeddingProcessor:
             return {'status': 'success', 'chunks_created': len(chunks)}
             
         except Exception as e:
-            # 更新文档处理状态为错误
+            # Update document status to error
             self.db.documents.update_one(
                 {'_id': doc_id},
                 {'$set': {'embedding_status': 'error', 'error_message': str(e)}}
@@ -97,44 +98,46 @@ class EmbeddingProcessor:
             return {'status': 'error', 'message': str(e)}
     
     def _extract_page_number(self, chunk_text, chunk_index, total_pages):
-        """从文本块中提取页面号"""
+        """Extract page number from text chunk"""
         try:
-            # 查找页面标记（如 "--- Page X ---"）
+            # Look for page markers (e.g., "--- Page X ---")
             page_match = re.search(r'---\s*Page\s*(\d+)', chunk_text)
             if page_match:
                 return int(page_match.group(1))
             
-            # 如果没有找到页面标记，根据块索引估算
+            # If no page marker found, estimate based on chunk index
             if total_pages > 1:
-                # 简单估算：假设块均匀分布在页面中
-                estimated_page = min((chunk_index * total_pages) // max(1, len(chunk_text.split()) // 500) + 1, total_pages)
-                return estimated_page
+                # Simple estimation: assume chunks are evenly distributed across pages
+                words_per_chunk = len(chunk_text.split())
+                if words_per_chunk > 0:
+                    estimated_page = min((chunk_index * total_pages) // max(1, words_per_chunk // 500) + 1, total_pages)
+                    return estimated_page
             
             return 1
         except:
             return 1
     
     def get_similar_chunks(self, query_embedding, collection_filter=None, top_k=5):
-        """直接查询相似的文本块（用于QA系统）"""
+        """Query similar text chunks directly (for QA system)"""
         try:
-            # 构建查询条件
+            # Build query conditions
             query_conditions = {}
             if collection_filter and collection_filter != 'ALL DOCS':
                 query_conditions['collection'] = collection_filter
             
-            # 获取所有相关块
+            # Get all relevant chunks
             relevant_chunks = list(self.db.document_chunks.find(query_conditions))
             
             if not relevant_chunks:
                 return []
             
-            # 计算余弦相似度
+            # Calculate cosine similarity
             similarities = []
             for chunk in relevant_chunks:
                 chunk_embedding = np.array(chunk['embedding'])
                 query_emb = np.array(query_embedding)
                 
-                # 余弦相似度
+                # Cosine similarity
                 similarity = np.dot(query_emb, chunk_embedding) / (
                     np.linalg.norm(query_emb) * np.linalg.norm(chunk_embedding)
                 )
@@ -144,7 +147,7 @@ class EmbeddingProcessor:
                     'similarity': similarity
                 })
             
-            # 按相似度排序
+            # Sort by similarity
             similarities.sort(key=lambda x: x['similarity'], reverse=True)
             
             return similarities[:top_k]
