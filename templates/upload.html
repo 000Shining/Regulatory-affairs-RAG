@@ -67,7 +67,7 @@
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                     required
                 >
-                <p id="fileNameError" class="hidden mt-2 text-sm text-red-600"></p>
+                <p id="file_nameError" class="hidden mt-2 text-sm text-red-600"></p>
                 <p class="mt-1 text-sm text-gray-500">Only letters, numbers, dots (.), underscores (_), and hyphens (-) are allowed. Max 128 characters.</p>
             </div>
 
@@ -100,7 +100,7 @@
                         <option value="xlsx">XLSX</option>
                         <option value="txt">TXT</option>
                     </select>
-                    <p id="documentTypeError" class="hidden mt-2 text-sm text-red-600"></p>
+                    <p id="document_typeError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
                 <div>
@@ -113,7 +113,7 @@
                         maxlength="64"
                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                     >
-                    <p id="regulationIdError" class="hidden mt-2 text-sm text-red-600"></p>
+                    <p id="regulation_idError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
                 <div>
@@ -127,7 +127,7 @@
                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                         required
                     >
-                    <p id="issuingAuthorityError" class="hidden mt-2 text-sm text-red-600"></p>
+                    <p id="issuing_authorityError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
                 
                 <div>
@@ -162,14 +162,13 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Effective Date <span class="text-red-500">*</span></label>
                     <input 
-                        type="text" 
+                        type="date" 
                         name="effective_date"
                         id="effectiveDate"
-                        placeholder="yyyy/mm/dd"
                         class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                         required
                     >
-                    <p id="effectiveDateError" class="hidden mt-2 text-sm text-red-600"></p>
+                    <p id="effective_dateError" class="hidden mt-2 text-sm text-red-600"></p>
                 </div>
 
                 <div>
@@ -297,6 +296,7 @@ function setupFileHandling() {
         e.preventDefault();
         uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
         if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
             handleFileSelect(e.dataTransfer.files[0]);
         }
     });
@@ -426,9 +426,7 @@ function renderTags() {
     });
 }
 
-// 表单验证相关函数
 function setupFormValidation() {
-    // 为所有输入字段添加输入事件监听器，清除错误状态
     const inputs = document.querySelectorAll('input, select');
     inputs.forEach(input => {
         input.addEventListener('input', () => {
@@ -444,10 +442,8 @@ function setupFormValidation() {
 }
 
 function showFieldError(fieldName, message) {
-    // 隐藏错误汇总
     document.getElementById('errorSummary').classList.add('hidden');
     
-    // 根据字段名找到对应的元素
     let element, errorElement;
     
     switch(fieldName) {
@@ -461,7 +457,7 @@ function showFieldError(fieldName, message) {
             break;
         case 'file_name':
             element = document.getElementById('fileNameInput');
-            errorElement = document.getElementById('fileNameError');
+            errorElement = document.getElementById('file_nameError');
             break;
         case 'country':
             element = document.getElementById('countrySelect');
@@ -469,15 +465,15 @@ function showFieldError(fieldName, message) {
             break;
         case 'document_type':
             element = document.getElementById('documentType');
-            errorElement = document.getElementById('documentTypeError');
+            errorElement = document.getElementById('document_typeError');
             break;
         case 'regulation_id':
             element = document.getElementById('regulationId');
-            errorElement = document.getElementById('regulationIdError');
+            errorElement = document.getElementById('regulation_idError');
             break;
         case 'issuing_authority':
             element = document.getElementById('issuingAuthority');
-            errorElement = document.getElementById('issuingAuthorityError');
+            errorElement = document.getElementById('issuing_authorityError');
             break;
         case 'collection':
             element = document.getElementById('collectionSelect');
@@ -489,7 +485,7 @@ function showFieldError(fieldName, message) {
             break;
         case 'effective_date':
             element = document.getElementById('effectiveDate');
-            errorElement = document.getElementById('effectiveDateError');
+            errorElement = document.getElementById('effective_dateError');
             break;
         case 'version':
             element = document.getElementById('version');
@@ -528,7 +524,7 @@ function clearFieldError(fieldName) {
             break;
         case 'file_name':
             element = document.getElementById('fileNameInput');
-            errorElement = document.getElementById('fileNameError');
+            errorElement = document.getElementById('file_nameError');
             break;
         case 'country':
             element = document.getElementById('countrySelect');
@@ -536,15 +532,15 @@ function clearFieldError(fieldName) {
             break;
         case 'document_type':
             element = document.getElementById('documentType');
-            errorElement = document.getElementById('documentTypeError');
+            errorElement = document.getElementById('document_typeError');
             break;
         case 'regulation_id':
             element = document.getElementById('regulationId');
-            errorElement = document.getElementById('regulationIdError');
+            errorElement = document.getElementById('regulation_idError');
             break;
         case 'issuing_authority':
             element = document.getElementById('issuingAuthority');
-            errorElement = document.getElementById('issuingAuthorityError');
+            errorElement = document.getElementById('issuing_authorityError');
             break;
         case 'collection':
             element = document.getElementById('collectionSelect');
@@ -556,7 +552,7 @@ function clearFieldError(fieldName) {
             break;
         case 'effective_date':
             element = document.getElementById('effectiveDate');
-            errorElement = document.getElementById('effectiveDateError');
+            errorElement = document.getElementById('effective_dateError');
             break;
         case 'version':
             element = document.getElementById('version');
@@ -598,59 +594,52 @@ function displayServerErrors(errors) {
         return;
     }
     
-    // 显示错误汇总
     const errorSummary = document.getElementById('errorSummary');
     const errorList = document.getElementById('errorList');
     errorList.innerHTML = '';
     
     Object.keys(errors).forEach(field => {
         const errorMessage = errors[field];
-        
-        // 为每个字段显示具体错误
         showFieldError(field, errorMessage);
         
-        // 添加到错误汇总列表
         const li = document.createElement('li');
-        li.textContent = `${getFieldDisplayName(field)}: ${errorMessage}`;
+        li.textContent = errorMessage;
         errorList.appendChild(li);
     });
     
     errorSummary.classList.remove('hidden');
-}
-
-function getFieldDisplayName(field) {
-    const fieldNames = {
-        'file': 'Document File',
-        'file_type': 'File Type',
-        'file_name': 'File Name',
-        'country': 'Country/Region',
-        'document_type': 'Document Type',
-        'regulation_id': 'Regulation ID',
-        'issuing_authority': 'Issuing Authority',
-        'collection': 'Collection',
-        'status': 'Status',
-        'effective_date': 'Effective Date',
-        'version': 'Version',
-        'tags': 'Tags',
-        'required': 'Required Fields'
-    };
-    
-    return fieldNames[field] || field;
+    errorSummary.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 document.getElementById('uploadForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     
     const formData = new FormData(e.target);
+    
+    // Convert date to yyyy/mm/dd format
+    const dateInput = document.getElementById('effectiveDate');
+    if (dateInput.value) {
+        const date = new Date(dateInput.value);
+        const formattedDate = `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`;
+        formData.set('effective_date', formattedDate);
+    }
+    
     const submitButton = document.getElementById('submitButton');
     const uploadStatus = document.getElementById('uploadStatus');
     
-    // 清除之前的错误状态
     clearAllErrors();
     
     submitButton.disabled = true;
     submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Uploading...</span>';
-    uploadStatus.classList.add('hidden');
+    uploadStatus.classList.remove('hidden');
+    uploadStatus.innerHTML = `
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-spinner fa-spin text-blue-600 text-xl"></i>
+                <div><p class="font-medium text-blue-900">Processing Document</p></div>
+            </div>
+        </div>
+    `;
     
     try {
         const response = await fetch('/api/documents/upload', {
@@ -659,7 +648,6 @@ document.getElementById('uploadForm').addEventListener('submit', async (e) => {
         });
         
         const data = await response.json();
-        console.log('Server response:', data);
         
         if (data.status === 'success') {
             uploadStatus.innerHTML = `
@@ -668,43 +656,30 @@ document.getElementById('uploadForm').addEventListener('submit', async (e) => {
                         <i class="fas fa-check-circle text-green-600 text-xl"></i>
                         <div>
                             <p class="font-medium text-green-900">Document Uploaded Successfully</p>
-                            <p class="text-sm text-green-700">Document ID: ${data.doc_id}</p>
                         </div>
                     </div>
                 </div>
             `;
-            uploadStatus.classList.remove('hidden');
             
-            // 3秒后跳转到文档列表
             setTimeout(() => {
                 location.href = '/documents';
-            }, 3000);
+            }, 2000);
             
         } else {
-            // 显示服务器返回的详细错误信息
             if (data.errors) {
                 displayServerErrors(data.errors);
-            } else {
-                // 如果没有具体错误信息，显示通用错误
-                uploadStatus.innerHTML = `
-                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                        <div class="flex items-center space-x-3">
-                            <i class="fas fa-times-circle text-red-600 text-xl"></i>
-                            <div><p class="font-medium text-red-900">Upload Failed</p><p class="text-sm text-red-700">${data.message || 'Unknown error occurred'}</p></div>
-                        </div>
-                    </div>
-                `;
-                uploadStatus.classList.remove('hidden');
             }
             
-            // 滚动到错误区域
-            uploadStatus.scrollIntoView({ 
-                behavior: 'smooth', 
-                block: 'center' 
-            });
+            uploadStatus.innerHTML = `
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-times-circle text-red-600 text-xl"></i>
+                        <div><p class="font-medium text-red-900">Upload Failed</p><p class="text-sm text-red-700">${data.message || 'Unknown error occurred'}</p></div>
+                    </div>
+                </div>
+            `;
         }
     } catch (error) {
-        console.error('Upload error:', error);
         uploadStatus.innerHTML = `
             <div class="bg-red-50 border border-red-200 rounded-lg p-4">
                 <div class="flex items-center space-x-3">
@@ -713,10 +688,10 @@ document.getElementById('uploadForm').addEventListener('submit', async (e) => {
                 </div>
             </div>
         `;
-        uploadStatus.classList.remove('hidden');
     } finally {
         submitButton.disabled = false;
         submitButton.innerHTML = '<i class="fas fa-cloud-upload-alt"></i><span>Upload Document</span>';
+        uploadStatus.classList.remove('hidden');
     }
 });
 

@@ -115,6 +115,14 @@ let documentToDelete = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     await loadCollectionsForFilter();
+    
+    // Check URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const collectionParam = urlParams.get('collection');
+    if (collectionParam) {
+        document.getElementById('collectionFilter').value = collectionParam;
+    }
+    
     await loadDocuments();
     setupEventListeners();
 });
@@ -185,15 +193,15 @@ function renderDocuments() {
     
     container.innerHTML = '';
     
+    const statusColors = {
+        'Draft': 'bg-yellow-100 text-yellow-800',
+        'Effective': 'bg-green-100 text-green-800',
+        'Expired': 'bg-red-100 text-red-800'
+    };
+    
     currentDocuments.forEach(doc => {
         const row = document.createElement('div');
         row.className = 'grid grid-cols-12 gap-4 px-6 py-4 border-b border-gray-100 hover:bg-gray-50';
-        
-        const statusColors = {
-            'Draft': 'bg-yellow-100 text-yellow-800',
-            'Effective': 'bg-green-100 text-green-800',
-            'Expired': 'bg-red-100 text-red-800'
-        };
         
         const status = doc.status || 'Unknown';
         const statusColor = statusColors[status] || 'bg-gray-100 text-gray-800';
@@ -257,7 +265,7 @@ function updatePagination() {
     const start = (currentPage - 1) * pageSize + 1;
     const end = Math.min(currentPage * pageSize, totalDocuments);
     
-    document.getElementById('startCount').textContent = start;
+    document.getElementById('startCount').textContent = totalDocuments > 0 ? start : 0;
     document.getElementById('endCount').textContent = end;
     document.getElementById('totalCount').textContent = totalDocuments;
     
@@ -265,6 +273,8 @@ function updatePagination() {
     const totalPages = Math.ceil(totalDocuments / pageSize);
     
     controls.innerHTML = '';
+    
+    if (totalPages <= 1) return;
     
     const prevButton = document.createElement('button');
     prevButton.className = `px-3 py-1 border border-gray-300 rounded ${currentPage === 1 ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-50'}`;
@@ -279,14 +289,21 @@ function updatePagination() {
     controls.appendChild(prevButton);
     
     for (let i = 1; i <= totalPages; i++) {
-        const pageButton = document.createElement('button');
-        pageButton.className = `px-3 py-1 border border-gray-300 ${currentPage === i ? 'bg-indigo-600 text-white' : 'text-gray-700 hover:bg-gray-50'}`;
-        pageButton.textContent = i;
-        pageButton.onclick = () => {
-            currentPage = i;
-            loadDocuments();
-        };
-        controls.appendChild(pageButton);
+        if (totalPages <= 7 || i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+            const pageButton = document.createElement('button');
+            pageButton.className = `px-3 py-1 border border-gray-300 ${currentPage === i ? 'bg-indigo-600 text-white' : 'text-gray-700 hover:bg-gray-50'}`;
+            pageButton.textContent = i;
+            pageButton.onclick = () => {
+                currentPage = i;
+                loadDocuments();
+            };
+            controls.appendChild(pageButton);
+        } else if (i === currentPage - 2 || i === currentPage + 2) {
+            const ellipsis = document.createElement('span');
+            ellipsis.className = 'px-2 text-gray-400';
+            ellipsis.textContent = '...';
+            controls.appendChild(ellipsis);
+        }
     }
     
     const nextButton = document.createElement('button');
