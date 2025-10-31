@@ -33,7 +33,7 @@
         <!-- Start a Chat -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer" onclick="location.href='/chat'">
             <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                <span class="text-blue-600 text-xl">������</span>
+                <i class="fas fa-comments text-blue-600 text-xl"></i>
             </div>
             <h3 class="font-semibold text-gray-900 mb-2">Start a Chat</h3>
             <p class="text-gray-600 text-sm">Ask questions and get cited answers from regulatory documents</p>
@@ -42,7 +42,7 @@
         <!-- Browse Documents -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer" onclick="location.href='/documents'">
             <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <span class="text-green-600 text-xl">������</span>
+                <i class="fas fa-folder-open text-green-600 text-xl"></i>
             </div>
             <h3 class="font-semibold text-gray-900 mb-2">Browse Documents</h3>
             <p class="text-gray-600 text-sm">Explore your document library with advanced filtering</p>
@@ -51,7 +51,7 @@
         <!-- Upload Docs -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer" onclick="location.href='/upload'">
             <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
-                <span class="text-purple-600 text-xl">������</span>
+                <i class="fas fa-cloud-upload-alt text-purple-600 text-xl"></i>
             </div>
             <h3 class="font-semibold text-gray-900 mb-2">Upload Docs</h3>
             <p class="text-gray-600 text-sm">Add new documents to the knowledge base</p>
@@ -61,70 +61,11 @@
     <!-- Collections Grid -->
     <div class="mb-8">
         <h2 class="text-xl font-semibold text-gray-900 mb-4">Collections</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- FDA Collection -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                        <span class="text-blue-600 font-semibold">FDA</span>
-                    </div>
-                    <span class="text-sm text-gray-500">127 docs</span>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-2">US FDA Regulations</h3>
-                <p class="text-gray-600 text-sm">FDA regulations, guidances, and submission requirements</p>
-            </div>
-
-            <!-- NMPA Collection -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                        <span class="text-red-600 font-semibold">NMPA</span>
-                    </div>
-                    <span class="text-sm text-gray-500">89 docs</span>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-2">China NMPA</h3>
-                <p class="text-gray-600 text-sm">NMPA requirements and registration documentation</p>
-            </div>
-
-            <!-- PMDA Collection -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                        <span class="text-green-600 font-semibold">PMDA</span>
-                    </div>
-                    <span class="text-sm text-gray-500">64 docs</span>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-2">Japan PMDA</h3>
-                <p class="text-gray-600 text-sm">PMDA approval and compliance documentation</p>
-            </div>
-
-            <!-- ANVISA Collection -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer">
-                <div class="flex items-center justify-between mb-3">
-                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                        <span class="text-purple-600 font-semibold">ANVISA</span>
-                    </div>
-                    <span class="text-sm text-gray-500">42 docs</span>
-                </div>
-                <h3 class="font-semibold text-gray-900 mb-2">Brazil ANVISA</h3>
-                <p class="text-gray-600 text-sm">ANVISA registration materials and regulations</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Recent Answers -->
-    <div>
-        <h2 class="text-xl font-semibold text-gray-900 mb-4">Recent Answers</h2>
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div class="space-y-4">
-                <div class="border-b border-gray-100 pb-4 last:border-0 last:pb-0">
-                    <h3 class="font-medium text-gray-900 mb-1">What are the key requirements for 510(k) submission?</h3>
-                    <p class="text-gray-600 text-sm">510(k) submissions require substantial equivalence demonstration, technical documentation, and performance testing data...</p>
-                    <div class="flex items-center space-x-2 mt-2">
-                        <span class="citation-chip">FDA 510(k) Guidance p.12</span>
-                        <span class="citation-chip">21 CFR 807.87</span>
-                    </div>
-                </div>
+        <div id="collectionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Loading state -->
+            <div class="col-span-full text-center py-8">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mx-auto"></div>
+                <p class="mt-2 text-gray-500">Loading collections...</p>
             </div>
         </div>
     </div>
@@ -133,6 +74,87 @@
 
 {% block scripts %}
 <script>
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadCollectionStats();
+});
+
+async function loadCollectionStats() {
+    try {
+        const response = await fetch('/api/collections/stats');
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            renderCollections(data.collections);
+        } else {
+            showError('Failed to load collections');
+        }
+    } catch (error) {
+        console.error('Error loading collections:', error);
+        showError('Error loading collections');
+    }
+}
+
+function renderCollections(collections) {
+    const grid = document.getElementById('collectionsGrid');
+    
+    if (collections.length === 0) {
+        grid.innerHTML = `
+            <div class="col-span-full text-center py-8">
+                <i class="fas fa-folder-open text-gray-300 text-4xl mb-3"></i>
+                <p class="text-gray-500">No collections available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    grid.innerHTML = '';
+    
+    const colorMap = {
+        'blue': 'bg-blue-100 text-blue-600',
+        'red': 'bg-red-100 text-red-600',
+        'green': 'bg-green-100 text-green-600',
+        'purple': 'bg-purple-100 text-purple-600',
+        'yellow': 'bg-yellow-100 text-yellow-600',
+        'pink': 'bg-pink-100 text-pink-600'
+    };
+    
+    collections.forEach(collection => {
+        const colorClass = colorMap[collection.color] || 'bg-gray-100 text-gray-600';
+        
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer';
+        card.onclick = () => viewCollection(collection.name);
+        
+        card.innerHTML = `
+            <div class="flex items-center justify-between mb-3">
+                <div class="w-10 h-10 ${colorClass} rounded-lg flex items-center justify-center">
+                    <span class="font-semibold text-sm">${collection.display_name.substring(0, 4)}</span>
+                </div>
+                <span class="text-sm text-gray-500">${collection.document_count} docs</span>
+            </div>
+            <h3 class="font-semibold text-gray-900 mb-2">${collection.display_name}</h3>
+            <p class="text-gray-600 text-sm">${collection.description || 'No description available'}</p>
+        `;
+        
+        grid.appendChild(card);
+    });
+}
+
+function viewCollection(collectionName) {
+    // Navigate to documents page with collection filter
+    window.location.href = `/documents?collection=${encodeURIComponent(collectionName)}`;
+}
+
+function showError(message) {
+    const grid = document.getElementById('collectionsGrid');
+    grid.innerHTML = `
+        <div class="col-span-full text-center py-8">
+            <i class="fas fa-exclamation-triangle text-red-300 text-4xl mb-3"></i>
+            <p class="text-red-500">${message}</p>
+        </div>
+    `;
+}
+
 function quickAsk() {
     const question = document.getElementById('quickAskInput').value.trim();
     if (question) {

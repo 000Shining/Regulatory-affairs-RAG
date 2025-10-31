@@ -2,6 +2,7 @@ from modelscope.pipelines import pipeline
 from modelscope.utils.constant import Tasks
 import numpy as np
 from pymongo import MongoClient
+from bson import ObjectId
 from config.config import Config
 from datetime import datetime
 import re
@@ -42,6 +43,10 @@ class EmbeddingProcessor:
     def process_document(self, doc_id):
         """Process document: chunk and create embeddings"""
         try:
+            # Convert string doc_id to ObjectId if needed
+            if isinstance(doc_id, str):
+                doc_id = ObjectId(doc_id)
+            
             # Get document from database
             document = self.db.documents.find_one({'_id': doc_id})
             if not document:
@@ -91,6 +96,8 @@ class EmbeddingProcessor:
             
         except Exception as e:
             # Update document status to error
+            if isinstance(doc_id, str):
+                doc_id = ObjectId(doc_id)
             self.db.documents.update_one(
                 {'_id': doc_id},
                 {'$set': {'embedding_status': 'error', 'error_message': str(e)}}
@@ -108,10 +115,8 @@ class EmbeddingProcessor:
             # If no page marker found, estimate based on chunk index
             if total_pages > 1:
                 # Simple estimation: assume chunks are evenly distributed across pages
-                words_per_chunk = len(chunk_text.split())
-                if words_per_chunk > 0:
-                    estimated_page = min((chunk_index * total_pages) // max(1, words_per_chunk // 500) + 1, total_pages)
-                    return estimated_page
+                estimated_page = min(chunk_index // 3 + 1, total_pages)
+                return estimated_page
             
             return 1
         except:
