@@ -1,6 +1,7 @@
 from openai import OpenAI
 from pymongo import MongoClient
 from config.config import Config
+from utils.regulatory_standard import get_relevant_standards, format_standards_response
 import uuid
 from datetime import datetime
 
@@ -28,15 +29,21 @@ class QASystem:
         return self.embedding_processor.get_similar_chunks(query_embedding, collection_filter, top_k)
     
     def format_answer(self, question, relevant_chunks):
-        """Format answer in the required regulatory format"""
+        """Format answer in the required regulatory format with enhanced citations"""
         if not relevant_chunks:
+            # Use regulatory_standards.py for fallback response
+            relevant_standards = get_relevant_standards(question)
+            standards_response = format_standards_response(relevant_standards)
+            
             return {
-                'regulatory_basis': 'No relevant regulation found',
+                'regulatory_basis': 'No relevant regulation found in knowledge base',
                 'original_text_link': 'No relevant original text in the knowledge base',
-                'detailed_analysis': self.generate_no_result_response(question),
-                'citations': []
+                'detailed_analysis': self.generate_no_result_response(question, standards_response),
+                'citations': [],
+                'found_in_kb': False
             }
         
+        # Get best chunk and document
         best_chunk = relevant_chunks[0]['chunk']
         document = self.db.documents.find_one({'_id': best_chunk['document_id']})
         
@@ -45,45 +52,65 @@ class QASystem:
                 'regulatory_basis': 'Document reference error',
                 'original_text_link': 'No relevant original text in the knowledge base',
                 'detailed_analysis': 'Error retrieving document information.',
-                'citations': []
+                'citations': [],
+                'found_in_kb': False
             }
         
+        # Build regulatory basis
         regulatory_basis = f"{document.get('country', 'Unknown')} - {document.get('issuing_authority', 'Unknown')} - {document.get('regulation_id', 'Unknown')}"
         
+        # Generate PDF link
         if document.get('file_format') == 'pdf':
             pdf_link = f"/static/pdfs/{document['filename']}"
         else:
             pdf_link = "Document not available as PDF"
         
+        # Build context from top chunks
         context = "\n\n".join([chunk['chunk']['chunk_text'] for chunk in relevant_chunks[:3]])
         
-        analysis = self.generate_analysis(question, context, regulatory_basis)
-        
+        # Build citations with document links
         citations = []
         for i, chunk_info in enumerate(relevant_chunks[:3]):
             chunk = chunk_info['chunk']
-            page_info = f"p.{chunk.get('page_number', 1)}" if chunk.get('page_number') else ""
-            citation_text = f"{document.get('file_name', 'Unknown Document')} {page_info}"
-            citations.append({
-                'text': citation_text,
-                'page': chunk.get('page_number', 1),
-                'document_id': str(document['_id']),
-                'similarity': chunk_info['similarity']
-            })
+            doc_id = chunk['document_id']
+            
+            # Get document info for this chunk
+            chunk_doc = self.db.documents.find_one({'_id': doc_id})
+            if chunk_doc:
+                citations.append({
+                    'document_id': str(doc_id),
+                    'document_name': chunk_doc.get('file_name', chunk_doc.get('filename', 'Unknown Document')),
+                    'page_number': chunk.get('page_number', 1),
+                    'text': f"{chunk_doc.get('file_name', chunk_doc.get('filename', 'Unknown'))} - Page {chunk.get('page_number', 1)}",
+                    'excerpt': chunk['chunk_text'][:300] + "...",
+                    'file_format': chunk_doc.get('file_format', chunk_doc.get('document_type', 'pdf')),
+                    'similarity': chunk_info['similarity']
+                })
+        
+        # Generate detailed analysis using DeepSeek
+        analysis = self.generate_analysis(question, context, regulatory_basis, citations)
         
         return {
             'regulatory_basis': regulatory_basis,
             'original_text_link': pdf_link,
             'original_text_excerpt': best_chunk['chunk_text'][:500] + "...",
             'detailed_analysis': analysis,
-            'source_document': document.get('file_name', 'Unknown'),
+            'source_document': document.get('file_name', document.get('filename', 'Unknown')),
             'confidence_score': relevant_chunks[0]['similarity'],
-            'citations': citations
+            'citations': citations,
+            'found_in_kb': True
         }
     
-    def generate_analysis(self, question, context, regulatory_basis):
+    def generate_analysis(self, question, context, regulatory_basis, citations):
         """Generate detailed analysis using DeepSeek with Regulatory Affairs Specialist role"""
-        system_prompt = """You are an experienced Regulatory Affairs Specialist with deep expertise in medical device regulations worldwide, including FDA (USA), NMPA (China), PMDA (Japan), ANVISA (Brazil), and ISO standards.
+        
+        # Build citation references for the prompt
+        citation_refs = "\n".join([
+            f"[{i+1}] {cite['document_name']} (Page {cite['page_number']})"
+            for i, cite in enumerate(citations)
+        ])
+        
+        system_prompt = """You are an experienced Regulatory Affairs Specialist with deep expertise in medical device regulations worldwide, including FDA (USA), NMPA (China), PMDA (Japan), ANVISA (Brazil), EU MDR, and ISO standards.
 
 Your role is to:
 1. Provide accurate, professional regulatory guidance based on official regulations
@@ -96,11 +123,14 @@ Always maintain a professional, authoritative tone appropriate for regulatory pr
 
         user_prompt = f"""Based on the following regulatory documentation, provide a comprehensive professional analysis as a Regulatory Affairs Specialist.
 
-Question: {question}
+**Question:** {question}
 
-Regulatory Basis: {regulatory_basis}
+**Regulatory Basis:** {regulatory_basis}
 
-Relevant Regulatory Text:
+**Referenced Documents:**
+{citation_refs}
+
+**Relevant Regulatory Text:**
 {context}
 
 Please provide:
@@ -110,7 +140,7 @@ Please provide:
 4. Any critical regulatory considerations or risks
 5. Professional recommendations
 
-Use proper regulatory terminology and cite specific requirements where applicable."""
+Use proper regulatory terminology and cite specific requirements where applicable. Format your response in a clear, professional manner."""
 
         try:
             response = self.deepseek_client.chat.completions.create(
@@ -126,15 +156,32 @@ Use proper regulatory terminology and cite specific requirements where applicabl
             return response.choices[0].message.content
             
         except Exception as e:
-            return f"Error generating analysis: {str(e)}"
+            print(f"Error calling DeepSeek API: {e}")
+            # Fallback response
+            return f"""**Regulatory Analysis**
+
+Based on the regulatory documentation in our knowledge base:
+
+**Regulatory Reference:** {regulatory_basis}
+
+**Key Requirements:**
+{context[:800]}...
+
+**Referenced Documents:**
+{citation_refs}
+
+*Note: Please consult the full regulatory documents for comprehensive compliance guidance. This analysis is based on available documentation and should be verified with current regulatory sources.*"""
     
-    def generate_no_result_response(self, question):
-        """Generate response when no relevant documents are found"""
+    def generate_no_result_response(self, question, standards_response=""):
+        """Generate response when no relevant documents are found, with regulatory standards fallback"""
+        
         system_prompt = """You are an experienced Regulatory Affairs Specialist. When the knowledge base doesn't contain relevant information, you should:
 1. Acknowledge that specific information is not available in the current knowledge base
 2. Suggest relevant regulatory standards or documents that would typically address this question
 3. Provide official sources where this information can be found (regulatory agency websites, ISO standards, etc.)
-4. Give general guidance if appropriate"""
+4. Give general guidance if appropriate
+
+Be professional, helpful, and direct users to authoritative sources."""
 
         user_prompt = f"""The knowledge base does not contain specific information to answer this question: "{question}"
 
@@ -142,7 +189,9 @@ Please:
 1. Acknowledge this limitation professionally
 2. Suggest 2-3 relevant regulatory documents or standards that would address this topic
 3. Provide official links or references where possible (e.g., FDA.gov, ISO.org, NMPA website)
-4. Offer brief general guidance about the regulatory area if appropriate"""
+4. Offer brief general guidance about the regulatory area if appropriate
+
+Focus on being helpful while being clear about the limitation."""
 
         try:
             response = self.deepseek_client.chat.completions.create(
@@ -155,12 +204,29 @@ Please:
                 max_tokens=800
             )
             
-            return response.choices[0].message.content
+            ai_response = response.choices[0].message.content
+            
+            # Append the standards response if available
+            if standards_response:
+                return f"{ai_response}\n\n---\n\n{standards_response}"
+            else:
+                return ai_response
             
         except Exception as e:
-            return """I apologize, but the current knowledge base does not contain specific information to answer your question. 
+            print(f"Error calling DeepSeek API for no-result response: {e}")
+            # Use the standards_response if DeepSeek fails
+            if standards_response:
+                return f"""I apologize, but the current knowledge base does not contain specific information to answer your question about: "{question}"
 
-For medical device regulatory information, I recommend consulting:
+{standards_response}
+
+Please consult official regulatory sources or a qualified regulatory affairs professional for specific guidance."""
+            else:
+                return f"""I apologize, but the current knowledge base does not contain specific information to answer your question about: "{question}"
+
+**Recommended Resources:**
+
+For medical device regulatory information, please consult:
 
 1. **FDA** (USA): https://www.fda.gov/medical-devices
    - Guidance documents, regulations, and submission requirements
@@ -173,7 +239,10 @@ For medical device regulatory information, I recommend consulting:
 3. **NMPA** (China): https://www.nmpa.gov.cn
    - Registration requirements and technical guidelines
 
-4. **Regulatory Affairs Professional Society**: https://www.raps.org
+4. **PMDA** (Japan): https://www.pmda.go.jp/english/
+   - Approval and compliance documentation
+
+5. **Regulatory Affairs Professional Society**: https://www.raps.org
    - Regulatory resources and guidance
 
 Please consult official regulatory sources or a qualified regulatory affairs professional for specific guidance."""
@@ -183,9 +252,13 @@ Please consult official regulatory sources or a qualified regulatory affairs pro
         if not session_id:
             session_id = str(uuid.uuid4())
         
+        # Perform semantic search with collection filter
         relevant_chunks = self.semantic_search(question, collection_filter)
+        
+        # Format answer with enhanced citations
         answer = self.format_answer(question, relevant_chunks)
         
+        # Save to database
         qa_record = {
             'session_id': session_id,
             'user_id': user_id,
@@ -194,7 +267,8 @@ Please consult official regulatory sources or a qualified regulatory affairs pro
             'answer': answer,
             'collection_filter': collection_filter,
             'timestamp': datetime.now(),
-            'confidence_score': answer.get('confidence_score', 0)
+            'confidence_score': answer.get('confidence_score', 0),
+            'found_relevant': answer.get('found_in_kb', False)
         }
         
         self.db.qa_sessions.insert_one(qa_record)
@@ -209,7 +283,7 @@ Please consult official regulatory sources or a qualified regulatory affairs pro
         history = list(self.db.qa_sessions.find({'session_id': session_id}).sort('timestamp', 1))
         
         messages = [
-            {"role": "system", "content": "You are an experienced Regulatory Affairs Specialist for medical devices."}
+            {"role": "system", "content": "You are an experienced Regulatory Affairs Specialist for medical devices with expertise in global regulations including FDA, NMPA, PMDA, ANVISA, and ISO standards."}
         ]
         
         for record in history:

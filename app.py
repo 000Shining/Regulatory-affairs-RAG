@@ -4,6 +4,7 @@ from bson import ObjectId
 from config.config import Config
 from utils.validators import DocumentValidator
 from utils.data_fetchers import DataFetcher
+from backend.qa.qa_system import QASystem
 from datetime import datetime
 import os
 import logging
@@ -21,6 +22,7 @@ db = client[app.config['DB_NAME']]
 
 # Initialize components
 data_fetcher = DataFetcher()
+qa_system = QASystem()
 
 # Import after app initialization to avoid circular imports
 from backend.document_management.uploader import DocumentUploader
@@ -32,7 +34,7 @@ embedding_processor = EmbeddingProcessor()
 # Routes
 @app.route('/')
 def index():
-    """Homepage with dynamic statistics"""
+    """Homepage"""
     return render_template('index.html')
 
 @app.route('/upload')
@@ -109,6 +111,49 @@ def get_collection_stats():
         logger.error(f"Error getting collection stats: {str(e)}")
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
+@app.route('/api/collections', methods=['POST'])
+def create_collection():
+    """Create a new collection"""
+    try:
+        data = request.get_json()
+        name = data.get('name', '').strip()
+        description = data.get('description', '').strip()
+        
+        if not name:
+            return jsonify({'status': 'error', 'message': 'Collection name is required'}), 400
+        
+        # Check if collection already exists
+        existing = db.collections.find_one({'name': name})
+        if existing:
+            return jsonify({'status': 'error', 'message': 'Collection already exists'}), 400
+        
+        # Create collection
+        collection_data = {
+            'name': name,
+            'display_name': name,
+            'description': description,
+            'document_count': 0,
+            'color': 'blue',
+            'created_at': datetime.now()
+        }
+        
+        result = db.collections.insert_one(collection_data)
+        logger.info(f"Collection created: {name}")
+        
+        return jsonify({
+            'status': 'success',
+            'message': 'Collection created successfully',
+            'collection': {
+                '_id': str(result.inserted_id),
+                'name': name,
+                'display_name': name,
+                'description': description
+            }
+        })
+    except Exception as e:
+        logger.error(f"Error creating collection: {str(e)}")
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
 @app.route('/api/tags', methods=['GET'])
 def get_tags():
     """Get list of tags"""
@@ -126,7 +171,6 @@ def upload_document():
     try:
         logger.debug("Upload request received")
         
-        # Check if file is present
         if 'file' not in request.files:
             logger.error("No file in request")
             return jsonify({'status': 'error', 'message': 'No file provided', 'errors': {'file': 'No file provided'}}), 400
@@ -150,9 +194,7 @@ def upload_document():
             'tags': request.form.get('tags', '').strip()
         }
         
-        logger.debug(f"Form data: {form_data}")
-        
-        # Validate all fields
+        # Validate
         is_valid, errors = DocumentValidator.validate_all(file, form_data)
         
         if not is_valid:
@@ -169,14 +211,13 @@ def upload_document():
         if result['status'] == 'success':
             logger.info(f"Document uploaded successfully: {result.get('doc_id')}")
             
-            # Process embeddings in background (in production, use Celery)
+            # Process embeddings
             try:
                 doc_id = ObjectId(result['doc_id'])
                 embedding_result = embedding_processor.process_document(doc_id)
                 logger.debug(f"Embedding processing result: {embedding_result}")
             except Exception as e:
                 logger.error(f"Error processing embeddings: {str(e)}")
-                # Don't fail the upload if embedding processing fails
             
             return jsonify(result), 200
         else:
@@ -194,33 +235,31 @@ def upload_document():
 def list_documents():
     """Get list of documents with filters and pagination"""
     try:
-        # Get filter parameters
         search = request.args.get('search', '')
         collection = request.args.get('collection', '')
         status = request.args.get('status', '')
         page = int(request.args.get('page', 1))
         limit = int(request.args.get('limit', 20))
         
-        # Build query
         query = {}
         if search:
-            query['file_name'] = {'$regex': search, '$options': 'i'}
+            query['$or'] = [
+                {'file_name': {'$regex': search, '$options': 'i'}},
+                {'filename': {'$regex': search, '$options': 'i'}}
+            ]
         if collection:
             query['collection'] = collection
         if status:
             query['status'] = status
         
-        # Get total count
         total = db.documents.count_documents(query)
         
-        # Get documents with pagination
         skip = (page - 1) * limit
         documents = list(db.documents.find(query)
                         .sort('update_time', -1)
                         .skip(skip)
                         .limit(limit))
         
-        # Convert ObjectId to string and format dates
         for doc in documents:
             doc['_id'] = str(doc['_id'])
             if 'upload_time' in doc and isinstance(doc['upload_time'], datetime):
@@ -230,9 +269,6 @@ def list_documents():
             if 'effective_date' in doc:
                 if isinstance(doc['effective_date'], datetime):
                     doc['effective_date'] = doc['effective_date'].strftime('%Y/%m/%d')
-                elif isinstance(doc['effective_date'], str):
-                    # Already in string format
-                    pass
         
         return jsonify({
             'status': 'success',
@@ -246,6 +282,34 @@ def list_documents():
         logger.error(f"Error listing documents: {str(e)}", exc_info=True)
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
+@app.route('/api/documents/<doc_id>', methods=['GET'])
+def get_document(doc_id):
+    """Get single document by ID"""
+    try:
+        document = db.documents.find_one({'_id': ObjectId(doc_id)})
+        
+        if not document:
+            return jsonify({'status': 'error', 'message': 'Document not found'}), 404
+        
+        document['_id'] = str(document['_id'])
+        
+        if 'upload_time' in document and isinstance(document['upload_time'], datetime):
+            document['upload_time'] = document['upload_time'].isoformat()
+        if 'update_time' in document and isinstance(document['update_time'], datetime):
+            document['update_time'] = document['update_time'].isoformat()
+        if 'effective_date' in document:
+            if isinstance(document['effective_date'], datetime):
+                document['effective_date'] = document['effective_date'].strftime('%Y-%m-%d')
+        
+        return jsonify({
+            'status': 'success',
+            'document': document
+        })
+        
+    except Exception as e:
+        logger.error(f"Error getting document: {str(e)}", exc_info=True)
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
 @app.route('/api/documents/<doc_id>/metadata', methods=['GET'])
 def get_document_metadata(doc_id):
     """Get document metadata for editing"""
@@ -255,10 +319,8 @@ def get_document_metadata(doc_id):
         if not document:
             return jsonify({'status': 'error', 'message': 'Document not found'}), 404
         
-        # Convert ObjectId to string
         document['_id'] = str(document['_id'])
         
-        # Format dates
         if 'upload_time' in document and isinstance(document['upload_time'], datetime):
             document['upload_time'] = document['upload_time'].isoformat()
         if 'update_time' in document and isinstance(document['update_time'], datetime):
@@ -267,7 +329,6 @@ def get_document_metadata(doc_id):
             if isinstance(document['effective_date'], datetime):
                 document['effective_date'] = document['effective_date'].strftime('%Y-%m-%d')
             elif isinstance(document['effective_date'], str) and '/' in document['effective_date']:
-                # Convert yyyy/mm/dd to yyyy-mm-dd
                 document['effective_date'] = document['effective_date'].replace('/', '-')
         
         return jsonify({
@@ -284,9 +345,7 @@ def update_document(doc_id):
     """Update document metadata"""
     try:
         data = request.get_json()
-        logger.debug(f"Update request for {doc_id}: {data}")
         
-        # Validate the update data
         form_data = {
             'file_name': data.get('file_name', '').strip(),
             'country': data.get('country', '').strip(),
@@ -300,7 +359,6 @@ def update_document(doc_id):
             'tags': data.get('tags', [])
         }
         
-        # Parse effective_date if provided
         effective_date = None
         if form_data['effective_date']:
             try:
@@ -312,7 +370,6 @@ def update_document(doc_id):
                 logger.error(f"Date parsing error: {e}")
                 return jsonify({'status': 'error', 'message': 'Invalid date format'}), 400
         
-        # Build update document
         update_data = {
             'file_name': form_data['file_name'],
             'country': form_data['country'],
@@ -329,7 +386,6 @@ def update_document(doc_id):
         if effective_date:
             update_data['effective_date'] = effective_date
         
-        # Update document
         result = db.documents.update_one(
             {'_id': ObjectId(doc_id)},
             {'$set': update_data}
@@ -339,7 +395,6 @@ def update_document(doc_id):
             logger.info(f"Document {doc_id} updated successfully")
             return jsonify({'status': 'success', 'message': 'Document updated successfully'})
         else:
-            logger.warning(f"No changes made to document {doc_id}")
             return jsonify({'status': 'success', 'message': 'No changes made'})
             
     except Exception as e:
@@ -350,20 +405,15 @@ def update_document(doc_id):
 def delete_document(doc_id):
     """Delete a document"""
     try:
-        # Get document to find file path
         document = db.documents.find_one({'_id': ObjectId(doc_id)})
         
         if not document:
             return jsonify({'status': 'error', 'message': 'Document not found'}), 404
         
-        # Delete file if it exists
         if 'file_path' in document and os.path.exists(document['file_path']):
             os.remove(document['file_path'])
         
-        # Delete from database
         db.documents.delete_one({'_id': ObjectId(doc_id)})
-        
-        # Delete associated chunks
         db.document_chunks.delete_many({'document_id': ObjectId(doc_id)})
         
         logger.info(f"Document {doc_id} deleted successfully")
@@ -375,7 +425,7 @@ def delete_document(doc_id):
 
 @app.route('/api/chat/ask', methods=['POST'])
 def chat_ask():
-    """Handle chat questions"""
+    """Handle chat questions with DeepSeek integration"""
     try:
         data = request.get_json()
         question = data.get('question', '').strip()
@@ -385,69 +435,18 @@ def chat_ask():
         if not question:
             return jsonify({'status': 'error', 'message': 'Question is required'}), 400
         
-        # Get query embedding
-        query_embedding = embedding_processor.generate_embedding(question)
+        logger.debug(f"Chat question: {question}, Collection filter: {collection_filter}")
         
-        # Get similar chunks
-        similar_chunks = embedding_processor.get_similar_chunks(
-            query_embedding, 
-            collection_filter=collection_filter,
-            top_k=5
+        # Use QA system to get answer
+        result = qa_system.ask_question(
+            question=question,
+            session_id=session_id,
+            collection_filter=collection_filter
         )
-        
-        # Format answer
-        if not similar_chunks:
-            answer = {
-                'regulatory_basis': 'No relevant regulation found',
-                'detailed_analysis': 'No relevant information found in the knowledge base for this question.',
-                'citations': []
-            }
-        else:
-            # Get the most relevant chunks
-            citations = []
-            context_text = ""
-            
-            for i, item in enumerate(similar_chunks[:3]):
-                chunk = item['chunk']
-                doc_id = chunk['document_id']
-                
-                # Get document info
-                doc = db.documents.find_one({'_id': doc_id})
-                if doc:
-                    citations.append({
-                        'document_id': str(doc_id),
-                        'text': f"{doc.get('file_name', doc.get('filename', 'Unknown'))} - Page {chunk.get('page_number', 1)}",
-                        'excerpt': chunk['chunk_text'][:200] + "..."
-                    })
-                    context_text += chunk['chunk_text'] + "\n\n"
-            
-            # For now, use simple response
-            # In production, integrate with DeepSeek API
-            answer = {
-                'regulatory_basis': f"Based on {len(citations)} relevant document(s)",
-                'detailed_analysis': f"Based on the regulatory documents in the knowledge base:\n\n{context_text[:500]}...",
-                'citations': citations
-            }
-        
-        # Save to session
-        if not session_id:
-            session_id = str(ObjectId())
-        
-        qa_record = {
-            'session_id': session_id,
-            'question': question,
-            'answer': answer,
-            'timestamp': datetime.now()
-        }
-        
-        db.qa_sessions.insert_one(qa_record)
         
         return jsonify({
             'status': 'success',
-            'result': {
-                'session_id': session_id,
-                'answer': answer
-            }
+            'result': result
         })
         
     except Exception as e:
