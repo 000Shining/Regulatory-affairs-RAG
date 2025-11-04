@@ -119,16 +119,36 @@ async function loadDocument() {
 }
 
 function displayMetadata(doc) {
-    document.getElementById('documentTitle').textContent = doc.file_name || doc.filename;
-    document.getElementById('metaFileName').textContent = doc.file_name || doc.filename;
+    document.getElementById('documentTitle').textContent = doc.file_name || doc.filename || 'Document';
+    document.getElementById('metaFileName').textContent = doc.file_name || doc.filename || '-';
     document.getElementById('metaCountry').textContent = doc.country || '-';
-    document.getElementById('metaType').textContent = doc.document_type || '-';
+    document.getElementById('metaType').textContent = (doc.document_type || doc.file_format || '-').toUpperCase();
     document.getElementById('metaRegId').textContent = doc.regulation_id || '-';
     document.getElementById('metaAuthority').textContent = doc.issuing_authority || '-';
-    document.getElementById('metaDate').textContent = doc.effective_date ? new Date(doc.effective_date).toLocaleDateString() : '-';
+    
+    // Format date
+    if (doc.effective_date) {
+        try {
+            let dateStr = doc.effective_date;
+            if (typeof dateStr === 'string') {
+                if (dateStr.includes('T')) {
+                    dateStr = dateStr.split('T')[0];
+                }
+                document.getElementById('metaDate').textContent = dateStr.replace(/-/g, '/');
+            } else {
+                document.getElementById('metaDate').textContent = new Date(dateStr).toLocaleDateString();
+            }
+        } catch (e) {
+            document.getElementById('metaDate').textContent = doc.effective_date;
+        }
+    } else {
+        document.getElementById('metaDate').textContent = '-';
+    }
+    
     document.getElementById('metaVersion').textContent = doc.version || '-';
     document.getElementById('metaCollection').textContent = doc.collection || '-';
     
+    // Status badge
     const statusColors = {
         'Draft': 'bg-yellow-100 text-yellow-800',
         'Effective': 'bg-green-100 text-green-800',
@@ -139,6 +159,7 @@ function displayMetadata(doc) {
     const statusColor = statusColors[status] || 'bg-gray-100 text-gray-800';
     document.getElementById('metaStatus').innerHTML = `<span class="px-2 py-1 text-xs font-medium rounded-full ${statusColor}">${status}</span>`;
     
+    // Tags
     const tagsContainer = document.getElementById('metaTags');
     tagsContainer.innerHTML = '';
     if (doc.tags && doc.tags.length > 0) {
@@ -155,17 +176,18 @@ function displayMetadata(doc) {
 
 function displayDocument(doc) {
     const viewer = document.getElementById('documentViewer');
+    const fileFormat = doc.file_format || doc.document_type || '';
     
-    if (doc.file_format === 'pdf') {
+    if (fileFormat === 'pdf') {
         viewer.innerHTML = `<iframe src="/static/pdfs/${doc.filename}" class="w-full h-screen border-0 rounded-lg"></iframe>`;
-    } else if (doc.file_format === 'txt') {
+    } else if (fileFormat === 'txt') {
         viewer.innerHTML = `<pre class="whitespace-pre-wrap text-gray-900 font-mono text-sm">${escapeHtml(doc.content_text || 'Content not available')}</pre>`;
     } else {
         viewer.innerHTML = `
             <div class="text-center py-12">
                 <i class="fas fa-file text-gray-300 text-6xl mb-4"></i>
                 <p class="text-gray-600">Preview not available for this file type</p>
-                <p class="text-sm text-gray-500 mt-2">File type: ${doc.file_format}</p>
+                <p class="text-sm text-gray-500 mt-2">File type: ${fileFormat}</p>
                 <button onclick="downloadDocument()" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
                     <i class="fas fa-download mr-2"></i>Download File
                 </button>

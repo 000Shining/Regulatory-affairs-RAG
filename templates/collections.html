@@ -3,9 +3,18 @@
 {% block content %}
 <div class="max-w-7xl mx-auto">
     <!-- Header -->
-    <div class="mb-8">
-        <h1 class="text-2xl font-bold text-gray-900">Collections</h1>
-        <p class="text-gray-600">Browse documents organized by regulatory authority</p>
+    <div class="mb-8 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Collections</h1>
+            <p class="text-gray-600">Browse documents organized by regulatory authority</p>
+        </div>
+        <button 
+            onclick="openAddCollectionModal()"
+            class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2"
+        >
+            <i class="fas fa-plus"></i>
+            <span>Add Collection</span>
+        </button>
     </div>
 
     <!-- Collections Grid View -->
@@ -104,6 +113,61 @@
         </div>
     </div>
 </div>
+
+<!-- Add Collection Modal -->
+<div id="addCollectionModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl max-w-md w-full mx-4">
+        <div class="p-6">
+            <h3 class="text-xl font-semibold text-gray-900 mb-4">Add New Collection</h3>
+            
+            <form id="addCollectionForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Collection Name <span class="text-red-500">*</span></label>
+                    <input 
+                        type="text" 
+                        id="collectionName"
+                        placeholder="e.g., TGA Australia"
+                        maxlength="64"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        required
+                    >
+                    <p id="collectionNameError" class="hidden mt-1 text-sm text-red-600"></p>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea 
+                        id="collectionDescription"
+                        placeholder="Brief description of this collection"
+                        rows="3"
+                        maxlength="500"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    ></textarea>
+                </div>
+                
+                <div class="flex items-center justify-end space-x-3">
+                    <button 
+                        type="button"
+                        onclick="closeAddCollectionModal()"
+                        class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        type="submit"
+                        class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                        id="addCollectionButton"
+                    >
+                        Add Collection
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Success/Error Toast -->
+<div id="toast" class="hidden fixed top-4 right-4 z-50"></div>
 {% endblock %}
 
 {% block scripts %}
@@ -187,19 +251,14 @@ function viewCollection(collection) {
     currentCollection = collection;
     currentPage = 1;
     
-    // Hide grid, show list
     document.getElementById('collectionsGridView').classList.add('hidden');
     document.getElementById('documentsListView').classList.remove('hidden');
     
-    // Update collection header
     document.getElementById('collectionTitle').textContent = collection.display_name;
     document.getElementById('collectionDescription').textContent = collection.description || '';
     document.getElementById('collectionCount').textContent = collection.document_count;
     
-    // Load documents
     loadDocumentsForCollection();
-    
-    // Setup event listeners
     setupCollectionEventListeners();
 }
 
@@ -328,7 +387,6 @@ function updatePagination() {
     
     controls.innerHTML = '';
     
-    // Previous button
     const prevButton = document.createElement('button');
     prevButton.className = `px-3 py-1 border border-gray-300 rounded ${currentPage === 1 ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-50'}`;
     prevButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
@@ -341,7 +399,6 @@ function updatePagination() {
     };
     controls.appendChild(prevButton);
     
-    // Page numbers
     for (let i = 1; i <= totalPages; i++) {
         if (totalPages <= 7 || i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
             const pageButton = document.createElement('button');
@@ -360,7 +417,6 @@ function updatePagination() {
         }
     }
     
-    // Next button
     const nextButton = document.createElement('button');
     nextButton.className = `px-3 py-1 border border-gray-300 rounded ${currentPage === totalPages ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-50'}`;
     nextButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
@@ -413,6 +469,80 @@ function viewDocument(docId) {
 
 function editDocument(docId) {
     window.location.href = `/edit/${docId}`;
+}
+
+// Add Collection Modal Functions
+function openAddCollectionModal() {
+    document.getElementById('addCollectionModal').classList.remove('hidden');
+    document.getElementById('collectionName').value = '';
+    document.getElementById('collectionDescription').value = '';
+    document.getElementById('collectionNameError').classList.add('hidden');
+}
+
+function closeAddCollectionModal() {
+    document.getElementById('addCollectionModal').classList.add('hidden');
+}
+
+document.getElementById('addCollectionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('collectionName').value.trim();
+    const description = document.getElementById('collectionDescription').value.trim();
+    const button = document.getElementById('addCollectionButton');
+    
+    if (!name) {
+        document.getElementById('collectionNameError').textContent = 'Collection name is required';
+        document.getElementById('collectionNameError').classList.remove('hidden');
+        return;
+    }
+    
+    button.disabled = true;
+    button.textContent = 'Adding...';
+    
+    try {
+        const response = await fetch('/api/collections', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, description })
+        });
+        
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            showToast('Collection added successfully', 'success');
+            closeAddCollectionModal();
+            await loadCollections();
+        } else {
+            showToast(data.message || 'Failed to add collection', 'error');
+        }
+    } catch (error) {
+        console.error('Error adding collection:', error);
+        showToast('Error adding collection', 'error');
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Add Collection';
+    }
+});
+
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    const bgColor = type === 'success' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200';
+    const textColor = type === 'success' ? 'text-green-800' : 'text-red-800';
+    const icon = type === 'success' ? 'fa-check-circle text-green-600' : 'fa-times-circle text-red-600';
+    
+    toast.innerHTML = `
+        <div class="${bgColor} border rounded-lg p-4 shadow-lg flex items-center space-x-3">
+            <i class="fas ${icon} text-xl"></i>
+            <span class="${textColor} font-medium">${message}</span>
+        </div>
+    `;
+    toast.classList.remove('hidden');
+    
+    setTimeout(() => {
+        toast.classList.add('hidden');
+    }, 3000);
 }
 </script>
 {% endblock %}
