@@ -64,6 +64,18 @@ class DatabaseInitializer:
         self._create_default_collections()
 
         print("✓ Database collections created successfully!")
+
+        # 6. Collection Info Collection
+        if 'collection_info' not in self.db.list_collection_names():
+            self.db.create_collection('collection_info')
+        
+        collection_info = self.db.collection_info
+        collection_info.create_index([('name', ASCENDING)], unique=True)
+        collection_info.create_index([('display_name', ASCENDING)])
+        collection_info.create_index([('country', ASCENDING)])
+        collection_info.create_index([('authority', ASCENDING)])
+        
+        print("✓ Collection info collection created successfully!")
     
 
     def _create_default_collections(self):
@@ -112,10 +124,16 @@ class DatabaseInitializer:
         ]
         
         collections = self.db.collections
+        collection_info = self.db.collection_info
+
         for collection in default_collections:
+            # 插入到原有的collections集合
             if not collections.find_one({'name': collection['name']}):
                 collections.insert_one(collection)
-    
+            
+            # 同时插入到新的collection_info集合
+            if not collection_info.find_one({'name': collection['name']}):
+                collection_info.insert_one(collection)
     
     def verify_setup(self):
         """Verify database setup"""

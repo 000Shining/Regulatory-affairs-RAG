@@ -23,13 +23,21 @@ class Config:
     DEEPSEEK_BASE_URL = 'https://api.deepseek.com'
     DEEPSEEK_MODEL = 'deepseek-chat'
     
+    # FDA openFDA API Configuration
+    FDA_API_KEY = os.getenv('FDA_API_KEY', '')  # Optional: Get from https://open.fda.gov/apis/authentication/
+    FDA_BASE_URL = 'https://api.fda.gov'
+    FDA_DATE_RANGE = '[2010-01-01+TO+2025-12-31]'
+    FDA_DEFAULT_PRODUCT_CODES = ['OHV', 'GEX', 'GEI', 'ONG', 'QAI', 'NGX', 'PBX']
+    FDA_REQUEST_TIMEOUT = 10  # seconds
+    FDA_RATE_LIMIT_DELAY = 0.25  # seconds between requests
+    
     # ModelScope Configuration
     MODELSCOPE_CACHE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'modelscope_cache')
     EMBEDDING_MODEL = 'damo/nlp_corom_sentence-embedding_english-base'
     
     # Language Support
     SUPPORTED_LANGUAGES = ['en', 'zh', 'pt', 'ja']
-
+    
     # Collections Configuration
     COLLECTIONS = {
         'FDA': {
@@ -64,7 +72,6 @@ class Config:
     WECHAT_APP_SECRET = os.getenv('WECHAT_APP_SECRET', '')
     WECHAT_TOKEN = os.getenv('WECHAT_TOKEN', '')
     """
-
 
 # Create necessary directories
 os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
