@@ -24,30 +24,49 @@ class DataFetcher:
         return countries
     
     def get_collection_list(self):
-        collections = list(self.db.collections.find({}, {'name': 1, 'display_name': 1, '_id': 0}))
-        document_collections = self.db.documents.distinct('collection')
-        
-        collection_set = set()
-        collection_list = []
-        
-        for coll in collections:
-            if coll['name'] not in collection_set:
-                collection_set.add(coll['name'])
-                collection_list.append({
-                    'name': coll['name'],
-                    'display_name': coll.get('display_name', coll['name'])
-                })
-        
-        for coll_name in document_collections:
-            if coll_name and coll_name not in collection_set:
-                collection_set.add(coll_name)
-                collection_list.append({
-                    'name': coll_name,
-                    'display_name': coll_name
-                })
-        
-        collection_list.sort(key=lambda x: x['name'])
-        return collection_list
+        """Get collection list from collection_info"""
+        try:
+            # 优先从 collection_info 集合获取
+            collections = list(self.db.collection_info.find({}, {
+                'name': 1, 
+                'display_name': 1, 
+                'description': 1,
+                'color': 1,                
+                '_id': 0
+            }).sort('name', 1))
+            
+            if collections:
+                return collections
+            
+            # 如果 collection_info 为空，回退到原有逻辑
+            collections = list(self.db.collections.find({}, {'name': 1, 'display_name': 1, '_id': 0}))
+            document_collections = self.db.documents.distinct('collection')
+            
+            collection_set = set()
+            collection_list = []
+            
+            for coll in collections:
+                if coll['name'] not in collection_set:
+                    collection_set.add(coll['name'])
+                    collection_list.append({
+                        'name': coll['name'],
+                        'display_name': coll.get('display_name', coll['name'])
+                    })
+            
+            for coll_name in document_collections:
+                if coll_name and coll_name not in collection_set:
+                    collection_set.add(coll_name)
+                    collection_list.append({
+                        'name': coll_name,
+                        'display_name': coll_name
+                    })
+            
+            collection_list.sort(key=lambda x: x['name'])
+            return collection_list
+            
+        except Exception as e:
+            print(f"Error getting collection list: {e}")
+            return []
     
     def get_tag_list(self, search_term=None):
         all_tags = []
