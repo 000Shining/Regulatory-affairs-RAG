@@ -7,3 +7,7 @@ static/pdfs/
 uploads/
 backend/document_management/__pycache__
 utils/__pycache__
+logs/
+templates/base.html.backup
+templates/chat.html.backup
+templates/fda_analysis.html.backup
